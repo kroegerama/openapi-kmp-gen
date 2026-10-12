@@ -16,7 +16,8 @@ so token requests bypass the API's auth plugin.
 - Refresh failure semantics: HTTP 400/401 with a Keycloak error body of `invalid_grant` clears the token state (a new login is required;
   client-credentials sessions relogin instead); any other failure - transient errors, a 400/401 without a readable Keycloak error body (reverse
   proxies, gateways, VPN portals), but also e.g. `invalid_client` - keeps the tokens so a later call can retry. An unreachable server therefore
-  never ends the session on its own
+  never ends the session on its own. A refresh response without a `refresh_token` keeps the current one (RFC 6749 allows the server to omit
+  it)
 - Local refresh-token expiry: `bearerOrNull()` checks the refresh token's own expiry (JWT `exp` claim, falling back to
   `obtainedAt + refresh_expires_in`) *before* sending a refresh request. A locally expired refresh token would deterministically be rejected with
   `invalid_grant`, so the session ends immediately - `sessionEnded` emits `SessionExpired` without a server round trip. This is the expected

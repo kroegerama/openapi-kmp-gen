@@ -337,6 +337,8 @@ public class Keycloak(
 
     /**
      * Forces a refresh using the current refresh token, regardless of the access token's expiry.
+     * A response without a `refresh_token` keeps the current refresh token, as RFC 6749 allows
+     * the server to omit it.
      *
      * When the server rejects the refresh token - an [HttpCallException] with status 400 or 401
      * whose Keycloak error body says `invalid_grant` - the token is expired, revoked, or the
@@ -911,6 +913,10 @@ public class Keycloak(
         val result = tokenRequest {
             append("grant_type", "refresh_token")
             append("refresh_token", refreshToken)
+        }.map { refreshed ->
+            // RFC 6749 section 6: a refresh response may omit the refresh token, in which case the
+            // previous one stays valid (e.g. Cognito without refresh token rotation).
+            if (refreshed.refreshToken != null) refreshed else refreshed.copy(refreshToken = refreshToken)
         }.onRight {
             store(it)
         }

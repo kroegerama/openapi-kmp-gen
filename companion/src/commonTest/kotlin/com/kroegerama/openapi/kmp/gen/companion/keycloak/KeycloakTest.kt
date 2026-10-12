@@ -184,6 +184,22 @@ class KeycloakTest {
     }
 
     @Test
+    fun refreshResponseWithoutRefreshTokenKeepsCurrentOne() = runTest {
+        val newAccessToken = unsignedJwt(exp = nowEpochSeconds() + 300)
+        val engine = MockEngine { respondJson(tokenResponseJson(newAccessToken)) }
+        val listenerCalls = mutableListOf<KeycloakTokens?>()
+        val keycloak = createKeycloak(engine, tokenListener = { listenerCalls += it })
+        val oldTokens = expiredAccessTokens()
+        keycloak.updateTokens(oldTokens)
+
+        val bearer = keycloak.bearerOrNull()
+
+        assertEquals(newAccessToken, bearer?.token)
+        assertEquals(oldTokens.refreshToken, keycloak.tokens.value?.refreshToken)
+        assertEquals(oldTokens.refreshToken, listenerCalls.last()?.refreshToken)
+    }
+
+    @Test
     fun bearerRefreshesWithinAccessTokenLeeway() = runTest {
         // Expires in 5s - within the default 10s leeway, so it must be refreshed up front.
         val newAccessToken = unsignedJwt(exp = nowEpochSeconds() + 300)
