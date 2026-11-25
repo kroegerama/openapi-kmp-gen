@@ -26,7 +26,7 @@ dependencies {
     implementation(projects.core)
 
     implementation(libs.airline)
-    implementation(libs.logback.classic)
+    runtimeOnly(libs.logback.classic)
     implementation(libs.guava)
 }
 

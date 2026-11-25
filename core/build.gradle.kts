@@ -1,9 +1,7 @@
-import org.gradle.jvm.tasks.Jar
 import org.gradle.plugins.ide.idea.model.IdeaModel
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -45,23 +43,16 @@ pluginManager.withPlugin("idea") {
     }
 }
 
-kotlinExtension.sourceSets {
-    maybeCreate("main").kotlin {
-        srcDir(buildConfigDir)
-    }
-}
-
 val generateBuildConfig = tasks.register<GenerateBuildConfigTask>("generateBuildConfig") {
+    description = "Generates the BuildConfig file. Exposes compose/companion/ktor version as String."
     outputDir = buildConfigDir
     compose = libs.versions.compose
     ktor = libs.versions.ktor
     companion = project.version.toString()
 }
 
-tasks.withType<Jar>().configureEach {
-    dependsOn(generateBuildConfig)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    dependsOn(generateBuildConfig)
+kotlinExtension.sourceSets {
+    maybeCreate("main").kotlin {
+        srcDir(generateBuildConfig)
+    }
 }

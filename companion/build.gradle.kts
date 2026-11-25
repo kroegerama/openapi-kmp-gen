@@ -1,11 +1,7 @@
-import org.gradle.jvm.tasks.Jar
 import org.gradle.plugins.ide.idea.model.IdeaModel
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetContainer
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
-import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -24,8 +20,8 @@ kotlin {
     explicitApi()
 
     compilerOptions {
-        apiVersion = KotlinVersion.KOTLIN_2_2
-        languageVersion = KotlinVersion.KOTLIN_2_2
+        apiVersion = KotlinVersion.KOTLIN_2_3
+        languageVersion = KotlinVersion.KOTLIN_2_3
 
         optIn.add("kotlin.contracts.ExperimentalContracts")
         optIn.add("kotlin.io.encoding.ExperimentalEncodingApi")
@@ -34,7 +30,7 @@ kotlin {
 
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
-    coreLibrariesVersion = "2.2.21"
+    coreLibrariesVersion = "2.3.21"
 
     jvm {
         compilerOptions {
@@ -47,9 +43,7 @@ kotlin {
     android {
         namespace = "com.kroegerama.openapi.kmp.gen.companion"
         compileSdk {
-            version = release(libs.versions.android.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
-            }
+            version = release(libs.versions.android.compileSdk.get().toInt())
         }
         minSdk {
             version = release(libs.versions.android.minSdk.get().toInt())
@@ -136,12 +130,6 @@ pluginManager.withPlugin("idea") {
     }
 }
 
-extensions.configure<KotlinSourceSetContainer>("kotlin") {
-    sourceSets.named("commonMain") {
-        kotlin.srcDir(buildConfigDir)
-    }
-}
-
 val generateBuildConfig = tasks.register<GenerateBuildConfigTask>("generateBuildConfig") {
     description = "Generates the BuildConfig file. Exposes compose/companion/ktor version as String."
     outputDir = buildConfigDir
@@ -150,18 +138,8 @@ val generateBuildConfig = tasks.register<GenerateBuildConfigTask>("generateBuild
     companion = project.version.toString()
 }
 
-tasks.withType<Jar>().configureEach {
-    dependsOn(generateBuildConfig)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    dependsOn(generateBuildConfig)
-}
-
-tasks.withType<KotlinNativeCompile>().configureEach {
-    dependsOn(generateBuildConfig)
-}
-
-tasks.withType<KotlinCompileCommon>().configureEach {
-    dependsOn(generateBuildConfig)
+extensions.configure<KotlinSourceSetContainer>("kotlin") {
+    sourceSets.named("commonMain") {
+        kotlin.srcDir(generateBuildConfig)
+    }
 }
