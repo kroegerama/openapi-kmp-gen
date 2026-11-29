@@ -12,6 +12,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Console
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
@@ -55,6 +56,9 @@ abstract class KgenTask : DefaultTask() {
     @get:Optional
     abstract val createdAt: Property<OffsetDateTime>
 
+    @get:Console
+    abstract val verbose: Property<Boolean>
+
     internal fun setProperties(extension: KgenExtension, info: SpecInfo, outputFolder: Provider<Directory>) {
         createdAt.set(extension.createdAt)
         specFile.set(info.specFile)
@@ -64,6 +68,7 @@ abstract class KgenTask : DefaultTask() {
         limitApis.set(info.limitApis)
         generateAllNamedSchemas.set(info.generateAllNamedSchemas)
         allowParseErrors.set(info.allowParseErrors)
+        verbose.set(info.verbose)
     }
 
     @TaskAction
@@ -76,22 +81,12 @@ abstract class KgenTask : DefaultTask() {
         }
 
         val specPath = when {
-            specFile != null -> {
-                require(specFile.exists()) { "specFile $specFile not found" }
-                if (!specFile.exists()) {
-                    throw InvalidUserDataException("specFile $specFile not found")
-                }
-                specFile.absoluteFile.invariantSeparatorsPath
-            }
-
+            specFile != null -> specFile.absoluteFile.invariantSeparatorsPath
             !specUri.isNullOrBlank() -> specUri
             else -> throw InvalidUserDataException("specFile or specUri needs to be set")
         }
 
         val outputDir = output.get().asFile
-        if (!outputDir.exists()) {
-            throw InvalidUserDataException("Output path does not exist $outputDir")
-        }
 
         val options = OptionSet(
             specFile = specPath,
@@ -102,9 +97,10 @@ abstract class KgenTask : DefaultTask() {
             allowParseErrors = allowParseErrors.get(),
             outputDirIsSrcDir = true
         )
+        val isVerbose = verbose.getOrElse(false)
         val logger = object : Logger {
             override fun info(message: String) = logger.info(message)
-            override fun lifecycle(message: String) = logger.lifecycle(message)
+            override fun lifecycle(message: String) = if (isVerbose) logger.lifecycle(message) else logger.info(message)
             override fun error(message: String) = logger.error(message)
         }
         Generator(

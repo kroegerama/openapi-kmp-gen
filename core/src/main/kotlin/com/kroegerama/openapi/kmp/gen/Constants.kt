@@ -17,7 +17,6 @@ object Constants {
     const val TASK_GROUP = "kmpgen"
     const val TASK_DESCRIPTION = "Generates source files from the OpenAPI Spec"
     const val EXTENSION_NAME = "kmpgen"
-    const val TASK_NAME_PREPARE = "kmpgenPrepare"
     const val TASK_NAME_PREPARE_ALL = "kmpgenGenerateAll"
     const val TASK_NAME_PREPARE_PREFIX = "kmpgenGenerate_"
     const val PLUGIN_BUILD_OUTPUT_PATH = "generated/kmpgen"
