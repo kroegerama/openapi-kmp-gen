@@ -871,6 +871,11 @@ components:
                 type: string
         - type: string
       description: shape-based oneOf with inline object, inline array items and a primitive -> nested types under each variant
+    NestedShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ShapeUnion'
+      description: shape-based oneOf with a shape union variant -> that variant covers both the object and the array shape
     DeprecatedUnion:
       deprecated: true
       oneOf:

@@ -187,7 +187,7 @@ sealed interface SpecSchema {
 
         data class Variant(
             val typeNames: List<String>,
-            val shape: Shape,
+            val shapes: Set<Shape>,
             val type: SimpleType,
             val children: List<NamedSpecSchema>
         )

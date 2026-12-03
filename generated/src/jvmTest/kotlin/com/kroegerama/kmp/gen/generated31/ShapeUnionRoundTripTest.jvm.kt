@@ -1,6 +1,7 @@
 package com.kroegerama.kmp.gen.generated31
 
 import com.kroegerama.kmp.gen.generated31.models.InlineShapeUnion
+import com.kroegerama.kmp.gen.generated31.models.NestedShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.ShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.ShapeUnionItem
 import com.kroegerama.openapi.kmp.gen.companion.ApiJson
@@ -44,6 +45,22 @@ class ShapeUnionRoundTripTest {
         roundTrip<InlineShapeUnion>(
             InlineShapeUnion.OneOf2("plain"),
             expectedJson = "\"plain\""
+        )
+    }
+
+    @Test
+    fun nestedUnionVariantCoversItsShapes() {
+        roundTrip<NestedShapeUnion>(
+            NestedShapeUnion.OneOf0("plain"),
+            expectedJson = "\"plain\""
+        )
+        roundTrip<NestedShapeUnion>(
+            NestedShapeUnion.OneOf1(ShapeUnion.OneOf0(ShapeUnionItem(name = "a"))),
+            expectedJson = """{"name":"a"}"""
+        )
+        roundTrip<NestedShapeUnion>(
+            NestedShapeUnion.OneOf1(ShapeUnion.OneOf1(listOf(ShapeUnionItem(name = "a")))),
+            expectedJson = """[{"name":"a"}]"""
         )
     }
 

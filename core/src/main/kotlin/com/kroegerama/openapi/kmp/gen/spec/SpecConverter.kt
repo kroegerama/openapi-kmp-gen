@@ -645,39 +645,53 @@ class SpecConverter(
     }
 
     /**
-     * The variants of a `oneOf` without a discriminator that are told apart by JSON shape: at most one object,
-     * one array and one primitive variant. Returns `null` for any other `oneOf`, which stays a discriminated sealed type.
+     * The variants of a `oneOf` without a discriminator that are told apart by JSON shape, each with the shapes it
+     * covers: no shape may be covered by two variants. Returns `null` for any other `oneOf`, which stays a sealed type.
      */
-    private fun Schema<*>.shapeVariants(): List<Pair<SpecSchema.ShapeUnion.Shape, Schema<*>>>? {
+    private fun Schema<*>.shapeVariants(): List<Pair<Set<SpecSchema.ShapeUnion.Shape>, Schema<*>>>? {
         if (discriminator != null || oneOf.isNullOrEmpty()) return null
         val variants = sealedVariants()?.map { variant ->
-            (variant.jsonShape() ?: return null) to variant
+            val path: MutableSet<Schema<*>> = Collections.newSetFromMap(IdentityHashMap())
+            path += this
+            (variant.jsonShapes(path) ?: return null) to variant
         } ?: return null
-        if (variants.map { it.first }.distinct().size != variants.size) return null
-        if (variants.all { it.first == SpecSchema.ShapeUnion.Shape.Object }) return null
+        val shapes = variants.flatMap { it.first }
+        if (shapes.distinct().size != shapes.size) return null
+        if (shapes.all { it == SpecSchema.ShapeUnion.Shape.Object }) return null
         return variants
     }
 
-    private fun Schema<*>.jsonShape(): SpecSchema.ShapeUnion.Shape? {
+    /**
+     * The JSON shapes a value of this schema can take, or `null` when unknown or when the schema refers back to
+     * a schema in [path].
+     */
+    private fun Schema<*>.jsonShapes(path: MutableSet<Schema<*>>): Set<SpecSchema.ShapeUnion.Shape>? {
         val effective = effectiveSchema()
-        return when (effective.getSpecType()) {
-            SpecSchemaType.Ref -> effective.resolveRef(spec)?.jsonShape()
-            SpecSchemaType.Array -> SpecSchema.ShapeUnion.Shape.Array
-            is SpecSchemaType.Primitive, SpecSchemaType.Enum -> SpecSchema.ShapeUnion.Shape.Primitive
-            SpecSchemaType.Object, SpecSchemaType.Map, SpecSchemaType.Sealed -> SpecSchema.ShapeUnion.Shape.Object
+        if (!path.add(effective)) return null
+        val shapes = when (effective.getSpecType()) {
+            SpecSchemaType.Ref -> effective.resolveRef(spec)?.jsonShapes(path)
+            SpecSchemaType.Array -> setOf(SpecSchema.ShapeUnion.Shape.Array)
+            is SpecSchemaType.Primitive, SpecSchemaType.Enum -> setOf(SpecSchema.ShapeUnion.Shape.Primitive)
+            SpecSchemaType.Object, SpecSchemaType.Map -> setOf(SpecSchema.ShapeUnion.Shape.Object)
+            SpecSchemaType.Sealed -> effective.sealedVariants().orEmpty().flatMapTo(mutableSetOf()) { variant ->
+                variant.jsonShapes(path) ?: return null
+            }
+
             SpecSchemaType.Raw -> null
         }
+        path -= effective
+        return shapes
     }
 
     private fun convertShapeUnion(
         typeNames: List<String>,
         schema: Schema<*>,
-        variants: List<Pair<SpecSchema.ShapeUnion.Shape, Schema<*>>>
+        variants: List<Pair<Set<SpecSchema.ShapeUnion.Shape>, Schema<*>>>
     ): SpecSchema.ShapeUnion = SpecSchema.ShapeUnion(
         typeNames = typeNames,
         deprecated = schema.deprecated ?: false,
         description = schema.fullDescription(),
-        variants = variants.mapIndexed { index, (shape, variant) ->
+        variants = variants.mapIndexed { index, (shapes, variant) ->
             val variantTypeNames = typeNames + "OneOf$index"
             val children = mutableListOf<SpecSchema.NamedSpecSchema>()
             // nested types are emitted into the variant's wrapper, so their names resolve under it
@@ -690,7 +704,7 @@ class SpecConverter(
             )
             SpecSchema.ShapeUnion.Variant(
                 typeNames = variantTypeNames,
-                shape = shape,
+                shapes = shapes,
                 type = type,
                 children = children
             )

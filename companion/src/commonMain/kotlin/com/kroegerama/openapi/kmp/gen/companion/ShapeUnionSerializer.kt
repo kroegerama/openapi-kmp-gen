@@ -16,10 +16,8 @@ import kotlin.reflect.KClass
  * Serializer for a `oneOf` without a discriminator whose variants differ by JSON shape, such as an
  * object or an array of that object. Decoding picks the variant by the shape of the JSON element;
  * encoding delegates to the serializer of the value's variant.
- *
- * @throws SerializationException on decoding when no variant matches the element's shape, or outside of JSON
  */
-public open class ShapeUnionSerializer<T : Any>(
+public abstract class ShapeUnionSerializer<T : Any>(
     serialName: String,
     private val objectVariant: Variant<out T>? = null,
     private val arrayVariant: Variant<out T>? = null,
@@ -43,6 +41,9 @@ public open class ShapeUnionSerializer<T : Any>(
         encoder.encodeSerializableValue(variant.serializer as KSerializer<T>, value)
     }
 
+    /**
+     * @throws SerializationException when no variant matches the element's shape, or when [decoder] is not a [JsonDecoder]
+     */
     final override fun deserialize(decoder: Decoder): T {
         val input = decoder as? JsonDecoder
             ?: throw SerializationException("${descriptor.serialName} can only be decoded from JSON")

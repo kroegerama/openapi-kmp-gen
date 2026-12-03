@@ -6,7 +6,7 @@
  * Version 1.0.0-SNAPSHOT
  * 
  * Generated Mon, 1 Jun 2026 13:00:00 GMT
- * OpenAPI KMP Gen (version 1.7.0-rc01) by kroegerama
+ * OpenAPI KMP Gen (version 1.7.0-rc02) by kroegerama
  */
 @file:Suppress("ArrayInDataClass", "RedundantVisibilityModifier", "unused", "ConstPropertyName")
 
@@ -344,6 +344,29 @@ public sealed interface InlineShapeUnion {
   ) : InlineShapeUnion
 
   public object Serializer : ShapeUnionSerializer<InlineShapeUnion>(serialName = "InlineShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()))
+}
+
+/**
+ * shape-based oneOf with a shape union variant -> that variant covers both the object and the array shape
+ */
+@Serializable(with = NestedShapeUnion.Serializer::class)
+@Immutable
+public sealed interface NestedShapeUnion {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : NestedShapeUnion
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ShapeUnion,
+  ) : NestedShapeUnion
+
+  public object Serializer : ShapeUnionSerializer<NestedShapeUnion>(serialName = "NestedShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**

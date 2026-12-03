@@ -895,10 +895,11 @@ class PoetGenerator(
         return poetObject(unionName.nestedClass(SHAPE_UNION_SERIALIZER)) {
             superclass(PoetTypes.ShapeUnionSerializer.parameterizedBy(unionName))
             addSuperclassConstructorParameter("serialName = %S", union.typeNames.joinToString("."))
-            union.variants.forEach { variant ->
+            val variantsByShape = union.variants.flatMap { variant -> variant.shapes.map { it to variant } }.sortedBy { it.first }
+            variantsByShape.forEach { (shape, variant) ->
                 val variantName = types.modelName(*variant.typeNames.toTypedArray())
                 addSuperclassConstructorParameter(
-                    "${variant.shape.name.lowercase()}Variant = %T(%T::class, %T.serializer())",
+                    "${shape.name.lowercase()}Variant = %T(%T::class, %T.serializer())",
                     PoetTypes.ShapeUnionSerializerVariant,
                     variantName,
                     variantName
