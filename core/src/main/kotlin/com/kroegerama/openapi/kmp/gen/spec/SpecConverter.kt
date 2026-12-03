@@ -92,6 +92,7 @@ class SpecConverter(
     private fun registerSealedDiscriminatorProperties() {
         SpecVisitor(spec, options).visit(allComponentSchemas = true) { schema ->
             val discriminatorProperty = schema.sealedDiscriminatorName() ?: return@visit
+            if (schema.shapeVariants() != null) return@visit
             schema.sealedVariants()?.forEach { variant ->
                 val ref = variant.effectiveSchema().`$ref` ?: return@forEach
                 ignoredProperties.getOrPut(ref.refAsTypeNames(), ::mutableSetOf) += discriminatorProperty
@@ -500,6 +501,11 @@ class SpecConverter(
                     deprecated = deprecated,
                     description = description
                 )
+
+                is SpecSchema.ShapeUnion -> converted.copy(
+                    deprecated = deprecated,
+                    description = description
+                )
             }
         }
         return when (val type = schema.getSpecType()) {
@@ -590,7 +596,8 @@ class SpecConverter(
     private fun convertSealed(
         typeNames: List<String>,
         schema: Schema<*>
-    ): SpecSchema.Sealed {
+    ): SpecSchema.NamedSpecSchema {
+        schema.shapeVariants()?.let { return convertShapeUnion(typeNames, schema, it) }
         val discriminator: Discriminator? = schema.discriminator
         val discriminatorPropertyName = schema.sealedDiscriminatorName()!!
         val children = mutableListOf<SpecSchema.NamedSpecSchema>()
@@ -636,6 +643,59 @@ class SpecConverter(
 
         return sealed
     }
+
+    /**
+     * The variants of a `oneOf` without a discriminator that are told apart by JSON shape: at most one object,
+     * one array and one primitive variant. Returns `null` for any other `oneOf`, which stays a discriminated sealed type.
+     */
+    private fun Schema<*>.shapeVariants(): List<Pair<SpecSchema.ShapeUnion.Shape, Schema<*>>>? {
+        if (discriminator != null || oneOf.isNullOrEmpty()) return null
+        val variants = sealedVariants()?.map { variant ->
+            (variant.jsonShape() ?: return null) to variant
+        } ?: return null
+        if (variants.map { it.first }.distinct().size != variants.size) return null
+        if (variants.all { it.first == SpecSchema.ShapeUnion.Shape.Object }) return null
+        return variants
+    }
+
+    private fun Schema<*>.jsonShape(): SpecSchema.ShapeUnion.Shape? {
+        val effective = effectiveSchema()
+        return when (effective.getSpecType()) {
+            SpecSchemaType.Ref -> effective.resolveRef(spec)?.jsonShape()
+            SpecSchemaType.Array -> SpecSchema.ShapeUnion.Shape.Array
+            is SpecSchemaType.Primitive, SpecSchemaType.Enum -> SpecSchema.ShapeUnion.Shape.Primitive
+            SpecSchemaType.Object, SpecSchemaType.Map, SpecSchemaType.Sealed -> SpecSchema.ShapeUnion.Shape.Object
+            SpecSchemaType.Raw -> null
+        }
+    }
+
+    private fun convertShapeUnion(
+        typeNames: List<String>,
+        schema: Schema<*>,
+        variants: List<Pair<SpecSchema.ShapeUnion.Shape, Schema<*>>>
+    ): SpecSchema.ShapeUnion = SpecSchema.ShapeUnion(
+        typeNames = typeNames,
+        deprecated = schema.deprecated ?: false,
+        description = schema.fullDescription(),
+        variants = variants.mapIndexed { index, (shape, variant) ->
+            val variantTypeNames = typeNames + "OneOf$index"
+            val children = mutableListOf<SpecSchema.NamedSpecSchema>()
+            // nested types are emitted into the variant's wrapper, so their names resolve under it
+            val type = convertSimpleType(
+                parentTypeNames = variantTypeNames,
+                guessedName = "Value",
+                schema = variant,
+                schemaNameEvaluator = { it },
+                schemaEmitter = { children += it }
+            )
+            SpecSchema.ShapeUnion.Variant(
+                typeNames = variantTypeNames,
+                shape = shape,
+                type = type,
+                children = children
+            )
+        }
+    )
 
     private fun convertObject(
         typeNames: List<String>,

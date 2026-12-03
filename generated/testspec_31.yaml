@@ -836,6 +836,41 @@ components:
         bValue:
           type: integer
           format: int32
+    ShapeUnion:
+      oneOf:
+        - $ref: '#/components/schemas/ShapeUnionItem'
+        - type: array
+          items:
+            $ref: '#/components/schemas/ShapeUnionItem'
+      description: oneOf without discriminator whose variants differ by JSON shape -> sealed interface with value class variants
+    ShapeUnionItem:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          description: not a discriminator, kept as a regular property
+    InlineShapeUnion:
+      oneOf:
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+        - type: array
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: string
+        - type: string
+      description: shape-based oneOf with inline object, inline array items and a primitive -> nested types under each variant
     DeprecatedUnion:
       deprecated: true
       oneOf:

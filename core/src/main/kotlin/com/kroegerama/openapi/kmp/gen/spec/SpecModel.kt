@@ -171,6 +171,27 @@ sealed interface SpecSchema {
         val types: List<Ref>,
         val children: List<NamedSpecSchema>
     ) : NamedSpecSchema
+
+    /** A `oneOf` without a discriminator whose variants differ by JSON shape; each variant wraps its type. */
+    data class ShapeUnion(
+        override val typeNames: List<String>,
+        override val deprecated: Boolean,
+        override val description: String?,
+        val variants: List<Variant>
+    ) : NamedSpecSchema {
+        enum class Shape {
+            Object,
+            Array,
+            Primitive
+        }
+
+        data class Variant(
+            val typeNames: List<String>,
+            val shape: Shape,
+            val type: SimpleType,
+            val children: List<NamedSpecSchema>
+        )
+    }
 }
 
 data class SpecProperty(

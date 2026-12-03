@@ -830,6 +830,23 @@ class PoetGenerator(
                         addTypes(inner(schema.children))
                     }
 
+                    is SpecSchema.ShapeUnion -> poetInterface(name) {
+                        addModifiers(KModifier.SEALED)
+                        addAnnotation(serializable(name.nestedClass(SHAPE_UNION_SERIALIZER)))
+                        if (schema.deprecated) {
+                            addAnnotation(deprecated())
+                        }
+                        schema.description?.let {
+                            addKdoc("%L", it)
+                        }
+
+                        addAnnotation(immutable())
+                        schema.variants.forEach { variant ->
+                            addType(createShapeUnionVariant(name, variant, inner(variant.children)))
+                        }
+                        addType(createShapeUnionSerializer(name, schema))
+                    }
+
                     is SpecSchema.Typealias -> {
                         typeAliases += poetTypeAlias(
                             name = schema.typeNames.joinToString(""),
@@ -851,6 +868,43 @@ class PoetGenerator(
 
         val types = inner(specModel.schemas)
         return types to typeAliases
+    }
+
+    private fun createShapeUnionVariant(
+        unionName: ClassName,
+        variant: SpecSchema.ShapeUnion.Variant,
+        children: List<TypeSpec>
+    ): TypeSpec {
+        val name = types.modelName(*variant.typeNames.toTypedArray())
+        val value = poetProperty("value", convertSimpleType(variant.type)) {}
+        return poetClass(name) {
+            addModifiers(KModifier.VALUE)
+            addAnnotation(serializable())
+            addAnnotation(poetAnnotation(PoetTypes.JvmInline) {})
+            addAnnotation(immutable())
+            addSuperinterface(unionName)
+            primaryConstructor(value) { }
+            addTypes(children)
+        }
+    }
+
+    private fun createShapeUnionSerializer(
+        unionName: ClassName,
+        union: SpecSchema.ShapeUnion
+    ): TypeSpec {
+        return poetObject(unionName.nestedClass(SHAPE_UNION_SERIALIZER)) {
+            superclass(PoetTypes.ShapeUnionSerializer.parameterizedBy(unionName))
+            addSuperclassConstructorParameter("serialName = %S", union.typeNames.joinToString("."))
+            union.variants.forEach { variant ->
+                val variantName = types.modelName(*variant.typeNames.toTypedArray())
+                addSuperclassConstructorParameter(
+                    "${variant.shape.name.lowercase()}Variant = %T(%T::class, %T.serializer())",
+                    PoetTypes.ShapeUnionSerializerVariant,
+                    variantName,
+                    variantName
+                )
+            }
+        }
     }
 
     private fun SpecSchema.Object.AdditionalProperties.asSpecProperty() = SpecProperty(
@@ -903,6 +957,7 @@ class PoetGenerator(
             when (schema) {
                 is SpecSchema.Object -> schema.children.forEach(::visit)
                 is SpecSchema.Sealed -> schema.children.forEach(::visit)
+                is SpecSchema.ShapeUnion -> schema.variants.forEach { it.children.forEach(::visit) }
                 else -> Unit
             }
         }
@@ -1018,6 +1073,7 @@ class PoetGenerator(
     private fun immutable() = poetAnnotation(PoetTypes.Immutable) {}
 
     companion object {
+        private const val SHAPE_UNION_SERIALIZER = "Serializer"
         private const val MIME_TYPE_TEXT_PLAIN = "text/plain"
         private const val MIME_TYPE_OCTET_STREAM = "application/octet-stream"
 
