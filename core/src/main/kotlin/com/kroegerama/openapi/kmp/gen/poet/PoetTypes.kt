@@ -93,6 +93,9 @@ class PoetTypes(
         val JsonClassDiscriminator = ClassName(KTX_SERIALIZATION_JSON, "JsonClassDiscriminator")
         val KeepGeneratedSerializer = ClassName(KTX_SERIALIZATION, "KeepGeneratedSerializer")
         val AdditionalPropertiesSerializer = ClassName(COMPANION_PACKAGE, "AdditionalPropertiesSerializer")
+        val ShapeUnionSerializer = ClassName(COMPANION_PACKAGE, "ShapeUnionSerializer")
+        val ShapeUnionSerializerVariant = ClassName(COMPANION_PACKAGE, "ShapeUnionSerializer", "Variant")
+        val JvmInline = ClassName("kotlin.jvm", "JvmInline")
 
         val Deprecated = ClassName("kotlin", "Deprecated")
         val Immutable = ClassName("androidx.compose.runtime", "Immutable")

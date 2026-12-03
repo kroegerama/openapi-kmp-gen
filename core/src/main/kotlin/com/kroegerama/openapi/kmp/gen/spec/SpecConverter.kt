@@ -92,6 +92,7 @@ class SpecConverter(
     private fun registerSealedDiscriminatorProperties() {
         SpecVisitor(spec, options).visit(allComponentSchemas = true) { schema ->
             val discriminatorProperty = schema.sealedDiscriminatorName() ?: return@visit
+            if (schema.shapeVariants() != null) return@visit
             schema.sealedVariants()?.forEach { variant ->
                 val ref = variant.effectiveSchema().`$ref` ?: return@forEach
                 ignoredProperties.getOrPut(ref.refAsTypeNames(), ::mutableSetOf) += discriminatorProperty
@@ -500,6 +501,11 @@ class SpecConverter(
                     deprecated = deprecated,
                     description = description
                 )
+
+                is SpecSchema.ShapeUnion -> converted.copy(
+                    deprecated = deprecated,
+                    description = description
+                )
             }
         }
         return when (val type = schema.getSpecType()) {
@@ -590,7 +596,8 @@ class SpecConverter(
     private fun convertSealed(
         typeNames: List<String>,
         schema: Schema<*>
-    ): SpecSchema.Sealed {
+    ): SpecSchema.NamedSpecSchema {
+        schema.shapeVariants()?.let { return convertShapeUnion(typeNames, schema, it) }
         val discriminator: Discriminator? = schema.discriminator
         val discriminatorPropertyName = schema.sealedDiscriminatorName()!!
         val children = mutableListOf<SpecSchema.NamedSpecSchema>()
@@ -636,6 +643,73 @@ class SpecConverter(
 
         return sealed
     }
+
+    /**
+     * The variants of a `oneOf` without a discriminator that are told apart by JSON shape, each with the shapes it
+     * covers: no shape may be covered by two variants. Returns `null` for any other `oneOf`, which stays a sealed type.
+     */
+    private fun Schema<*>.shapeVariants(): List<Pair<Set<SpecSchema.ShapeUnion.Shape>, Schema<*>>>? {
+        if (discriminator != null || oneOf.isNullOrEmpty()) return null
+        val variants = sealedVariants()?.map { variant ->
+            val path: MutableSet<Schema<*>> = Collections.newSetFromMap(IdentityHashMap())
+            path += this
+            (variant.jsonShapes(path) ?: return null) to variant
+        } ?: return null
+        val shapes = variants.flatMap { it.first }
+        if (shapes.distinct().size != shapes.size) return null
+        if (shapes.all { it == SpecSchema.ShapeUnion.Shape.Object }) return null
+        return variants
+    }
+
+    /**
+     * The JSON shapes a value of this schema can take, or `null` when unknown or when the schema refers back to
+     * a schema in [path].
+     */
+    private fun Schema<*>.jsonShapes(path: MutableSet<Schema<*>>): Set<SpecSchema.ShapeUnion.Shape>? {
+        val effective = effectiveSchema()
+        if (!path.add(effective)) return null
+        val shapes = when (effective.getSpecType()) {
+            SpecSchemaType.Ref -> effective.resolveRef(spec)?.jsonShapes(path)
+            SpecSchemaType.Array -> setOf(SpecSchema.ShapeUnion.Shape.Array)
+            is SpecSchemaType.Primitive, SpecSchemaType.Enum -> setOf(SpecSchema.ShapeUnion.Shape.Primitive)
+            SpecSchemaType.Object, SpecSchemaType.Map -> setOf(SpecSchema.ShapeUnion.Shape.Object)
+            SpecSchemaType.Sealed -> effective.sealedVariants().orEmpty().flatMapTo(mutableSetOf()) { variant ->
+                variant.jsonShapes(path) ?: return null
+            }
+
+            SpecSchemaType.Raw -> null
+        }
+        path -= effective
+        return shapes
+    }
+
+    private fun convertShapeUnion(
+        typeNames: List<String>,
+        schema: Schema<*>,
+        variants: List<Pair<Set<SpecSchema.ShapeUnion.Shape>, Schema<*>>>
+    ): SpecSchema.ShapeUnion = SpecSchema.ShapeUnion(
+        typeNames = typeNames,
+        deprecated = schema.deprecated ?: false,
+        description = schema.fullDescription(),
+        variants = variants.mapIndexed { index, (shapes, variant) ->
+            val variantTypeNames = typeNames + "OneOf$index"
+            val children = mutableListOf<SpecSchema.NamedSpecSchema>()
+            // nested types are emitted into the variant's wrapper, so their names resolve under it
+            val type = convertSimpleType(
+                parentTypeNames = variantTypeNames,
+                guessedName = "Value",
+                schema = variant,
+                schemaNameEvaluator = { it },
+                schemaEmitter = { children += it }
+            )
+            SpecSchema.ShapeUnion.Variant(
+                typeNames = variantTypeNames,
+                shapes = shapes,
+                type = type,
+                children = children
+            )
+        }
+    )
 
     private fun convertObject(
         typeNames: List<String>,

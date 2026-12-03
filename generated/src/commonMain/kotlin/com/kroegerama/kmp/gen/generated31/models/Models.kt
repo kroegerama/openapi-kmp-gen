@@ -6,7 +6,7 @@
  * Version 1.0.0-SNAPSHOT
  * 
  * Generated Mon, 1 Jun 2026 13:00:00 GMT
- * OpenAPI KMP Gen (version 1.7.0-rc01) by kroegerama
+ * OpenAPI KMP Gen (version 1.7.0-rc02) by kroegerama
  */
 @file:Suppress("ArrayInDataClass", "RedundantVisibilityModifier", "unused", "ConstPropertyName")
 
@@ -18,6 +18,7 @@ import com.kroegerama.openapi.kmp.gen.`companion`.SerializableBase64
 import com.kroegerama.openapi.kmp.gen.`companion`.SerializableEpochMilliseconds
 import com.kroegerama.openapi.kmp.gen.`companion`.SerializableEpochSeconds
 import com.kroegerama.openapi.kmp.gen.`companion`.SerializableISO8601Instant
+import com.kroegerama.openapi.kmp.gen.`companion`.ShapeUnionSerializer
 import kotlin.Boolean
 import kotlin.Deprecated
 import kotlin.Double
@@ -31,6 +32,7 @@ import kotlin.collections.Map
 import kotlin.collections.emptyList
 import kotlin.collections.emptyMap
 import kotlin.collections.setOf
+import kotlin.jvm.JvmInline
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
@@ -261,6 +263,111 @@ public data class NullableUnionChildB(
   @SerialName("bValue")
   public val bValue: Int? = null,
 ) : NullableUnion
+
+/**
+ * oneOf without discriminator whose variants differ by JSON shape -> sealed interface with value class variants
+ */
+@Serializable(with = ShapeUnion.Serializer::class)
+@Immutable
+public sealed interface ShapeUnion {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: ShapeUnionItem,
+  ) : ShapeUnion
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<ShapeUnionItem>,
+  ) : ShapeUnion
+
+  public object Serializer : ShapeUnionSerializer<ShapeUnion>(serialName = "ShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+}
+
+/**
+ * @param type not a discriminator, kept as a regular property
+ */
+@Serializable
+@Immutable
+public data class ShapeUnionItem(
+  @SerialName("name")
+  public val name: String,
+  /**
+   * not a discriminator, kept as a regular property
+   */
+  @SerialName("type")
+  public val type: String? = null,
+)
+
+/**
+ * shape-based oneOf with inline object, inline array items and a primitive -> nested types under each variant
+ */
+@Serializable(with = InlineShapeUnion.Serializer::class)
+@Immutable
+public sealed interface InlineShapeUnion {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: Value,
+  ) : InlineShapeUnion {
+    @Serializable
+    @Immutable
+    public data class Value(
+      @SerialName("id")
+      public val id: String,
+    )
+  }
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<ValueItem>,
+  ) : InlineShapeUnion {
+    @Serializable
+    @Immutable
+    public data class ValueItem(
+      @SerialName("id")
+      public val id: String,
+    )
+  }
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf2(
+    public val `value`: String,
+  ) : InlineShapeUnion
+
+  public object Serializer : ShapeUnionSerializer<InlineShapeUnion>(serialName = "InlineShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()))
+}
+
+/**
+ * shape-based oneOf with a shape union variant -> that variant covers both the object and the array shape
+ */
+@Serializable(with = NestedShapeUnion.Serializer::class)
+@Immutable
+public sealed interface NestedShapeUnion {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : NestedShapeUnion
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ShapeUnion,
+  ) : NestedShapeUnion
+
+  public object Serializer : ShapeUnionSerializer<NestedShapeUnion>(serialName = "NestedShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+}
 
 /**
  * deprecated oneOf -> deprecated sealed interface
