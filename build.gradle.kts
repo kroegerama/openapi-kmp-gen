@@ -10,7 +10,6 @@ plugins {
 }
 
 allprojects {
-    version = C.PROJECT_VERSION
     group = C.PROJECT_GROUP_ID
     description = C.PROJECT_DESCRIPTION
 
