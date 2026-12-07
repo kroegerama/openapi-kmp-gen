@@ -1,5 +1,6 @@
 package com.kroegerama.kmp.gen.generated31
 
+import com.kroegerama.kmp.gen.generated31.models.AnyOfConflictingProperty
 import com.kroegerama.kmp.gen.generated31.models.AnyOfSharedRequired
 import com.kroegerama.kmp.gen.generated31.models.CombinedAnyOf
 import com.kroegerama.kmp.gen.generated31.models.ExtendedPhoto
@@ -8,6 +9,8 @@ import com.kroegerama.kmp.gen.generated31.models.MergedRequiredTest
 import com.kroegerama.kmp.gen.generated31.models.NullableExtendedPhoto
 import com.kroegerama.openapi.kmp.gen.companion.ApiJson
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -68,5 +71,17 @@ class MergedObjectDecodingTest {
         val decoded = json.decodeFromString<AnyOfSharedRequired>("""{"id":"1","b":"2"}""")
         assertEquals(AnyOfSharedRequired(id = "1", b = "2"), decoded)
         assertFailsWith<SerializationException> { json.decodeFromString<AnyOfSharedRequired>("""{"a":"1"}""") }
+    }
+
+    @Test
+    fun anyOfConflictingPropertyKeepsEitherVariantsValue() {
+        assertEquals(
+            AnyOfConflictingProperty(value = JsonPrimitive(true)),
+            json.decodeFromString<AnyOfConflictingProperty>("""{"value":true}"""),
+        )
+        assertEquals(
+            AnyOfConflictingProperty(value = JsonArray(listOf(JsonPrimitive("a"))), name = "n", kind = "any of"),
+            json.decodeFromString<AnyOfConflictingProperty>("""{"value":["a"],"name":"n","kind":"any of"}"""),
+        )
     }
 }

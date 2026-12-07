@@ -818,6 +818,36 @@ components:
             b:
               type: string
       description: anyOf merge -> a property every variant requires stays non-null
+    AnyOfConflictingProperty:
+      anyOf:
+        - type: object
+          required: [ value ]
+          properties:
+            value:
+              type: boolean
+            name:
+              type: string
+              description: name of the boolean filter
+            kind:
+              anyOf:
+                - type: string
+                  const: on
+                - type: string
+                  const: off
+        - type: object
+          required: [ value ]
+          properties:
+            value:
+              type: array
+              items:
+                type: string
+            name:
+              type: string
+              description: name of the list filter
+            kind:
+              type: string
+              const: any of
+      description: anyOf merge -> a property typed differently by the variants is raw JSON, one documented or constrained differently keeps its type
     NonObjectAnyOf:
       type: object
       description: anyOf with nothing to merge -> the shared primitive type, or raw JSON; a variant with properties still merges

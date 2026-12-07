@@ -235,6 +235,25 @@ public data class AnyOfSharedRequired(
 )
 
 /**
+ * anyOf merge -> a property typed differently by the variants is raw JSON, one documented or constrained differently keeps its type
+ *
+ * @param name name of the list filter
+ */
+@Serializable
+@Immutable
+public data class AnyOfConflictingProperty(
+  @SerialName("value")
+  public val `value`: JsonElement,
+  /**
+   * name of the list filter
+   */
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("kind")
+  public val kind: String? = null,
+)
+
+/**
  * anyOf with nothing to merge -> the shared primitive type, or raw JSON; a variant with properties still merges
  */
 @Serializable

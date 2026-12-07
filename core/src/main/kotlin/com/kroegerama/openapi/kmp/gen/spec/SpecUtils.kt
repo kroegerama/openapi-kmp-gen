@@ -3,6 +3,8 @@ package com.kroegerama.openapi.kmp.gen.spec
 import com.kroegerama.openapi.kmp.gen.Constants
 import com.kroegerama.openapi.kmp.gen.asBaseUrl
 import com.kroegerama.openapi.kmp.gen.language.asTypeName
+import com.fasterxml.jackson.databind.node.ObjectNode
+import io.swagger.v3.core.util.Json
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.Operation
 import io.swagger.v3.oas.models.media.Schema
@@ -340,7 +342,8 @@ fun Schema<*>.resolveProperties(
         singleNonNullVariant()?.inner(localIgnoreProperties)
         // sealed variants describe alternative types, not properties of a merged object
         if (sealedVariants() == null) {
-            anyOf?.forEach { child -> child.inner(localIgnoreProperties) }
+            mergeAnyOfProperties(spec, localIgnoreProperties)?.let { collectedProperties += it }
+                ?: anyOf?.forEach { child -> child.inner(localIgnoreProperties) }
         }
         allOf?.forEach { child ->
             child.inner(localIgnoreProperties)
@@ -359,6 +362,30 @@ fun Schema<*>.resolveProperties(
     inner(ignoreProperties)
 
     return collectedProperties
+}
+
+/**
+ * The properties of a general `anyOf` with several non-`null` variants. A property the variants type
+ * differently can hold a value of either type, so it becomes raw JSON instead of taking one variant's type.
+ * Returns `null` when there is nothing to reconcile.
+ */
+private fun Schema<*>.mergeAnyOfProperties(spec: OpenAPI, ignoreProperties: Set<String>): Map<String, Schema<*>>? {
+    val variants = anyOf.orEmpty().filterNot { it.isNullType() }.takeIf { it.size > 1 } ?: return null
+    val variantProperties = variants.map { it.resolveProperties(spec, ignoreProperties) }
+    return variantProperties.flatMap { it.keys }.distinct().associateWith { name ->
+        val schemas = variantProperties.mapNotNull { it[name] }
+        if (schemas.distinctBy { it.typeSignature() }.size == 1) schemas.last() else Schema<Any>()
+    }
+}
+
+// Primitives compare by generated type, structured schemas by their keywords apart from documentation.
+private fun Schema<*>.typeSignature(): Any {
+    val effective = effectiveSchema()
+    return when (val type = effective.getSpecType()) {
+        is SpecSchemaType.Primitive -> type
+        SpecSchemaType.Enum -> effective.enum.toSet()
+        else -> Json.mapper().valueToTree<ObjectNode>(effective).apply { remove(listOf("description", "title", "example", "examples", "deprecated")) }
+    }
 }
 
 private fun Schema<*>.definesType(): Boolean =
