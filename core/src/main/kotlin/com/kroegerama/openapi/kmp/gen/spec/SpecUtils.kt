@@ -65,7 +65,7 @@ fun Schema<*>.getSpecType(): SpecSchemaType {
         // nullable wrapper with sibling keywords: variant and siblings merge into one object
         singleNonNullVariant() != null -> SpecSchemaType.Object
         sealedVariants() != null -> SpecSchemaType.Sealed
-        anyOf.orEmpty().any { !it.isNullType() } -> SpecSchemaType.Object
+        anyOf.orEmpty().any { !it.isNullType() } -> anyOfType()
         !allOf.isNullOrEmpty() -> SpecSchemaType.Object
         !properties.isNullOrEmpty() -> SpecSchemaType.Object
         hasAdditionalProperties() -> SpecSchemaType.Map
@@ -100,6 +100,35 @@ fun Schema<*>.resolveAdditionalProperties(spec: OpenAPI): Schema<*>? {
     }
 
     return inner()
+}
+
+/**
+ * The type of an `anyOf` without a discriminator. Its variants merge into one object, unless there is
+ * nothing to merge: variants of one primitive type collapse to that type (string enums count as strings),
+ * other unions of primitives and unions where no variant declares properties (free-form objects, arrays)
+ * are raw JSON. Referenced variants are assumed to declare properties.
+ */
+private fun Schema<*>.anyOfType(): SpecSchemaType {
+    val variants = anyOf.orEmpty().filterNot { it.isNullType() }.map { it.effectiveSchema() }
+    val primitiveTypes = variants.map {
+        when (val type = it.getSpecType()) {
+            is SpecSchemaType.Primitive -> type.type
+            SpecSchemaType.Enum -> SpecPrimitiveType.String
+            else -> null
+        }
+    }
+    if (primitiveTypes.all { it != null }) {
+        return primitiveTypes.distinct().singleOrNull()?.let { SpecSchemaType.Primitive(it) } ?: SpecSchemaType.Raw
+    }
+    val declaresProperties = !properties.isNullOrEmpty() || !allOf.isNullOrEmpty() || variants.any { it.declaresProperties() }
+    return if (declaresProperties) SpecSchemaType.Object else SpecSchemaType.Raw
+}
+
+// A variant with only `required` constrains the merged object; an empty schema `{}` allows any value.
+private fun Schema<*>.declaresProperties(): Boolean = when (getSpecType()) {
+    SpecSchemaType.Object, SpecSchemaType.Sealed, SpecSchemaType.Ref -> true
+    SpecSchemaType.Raw -> type == null && types.isNullOrEmpty() && !required.isNullOrEmpty()
+    else -> false
 }
 
 fun Schema<*>.sealedDiscriminatorName(): String? {

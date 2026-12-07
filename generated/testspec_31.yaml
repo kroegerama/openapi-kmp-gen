@@ -801,6 +801,48 @@ components:
             combinedExtraAttr:
               type: string
       description: anyOf without null type -> object with merged properties
+    NonObjectAnyOf:
+      type: object
+      description: anyOf with nothing to merge -> the shared primitive type, or raw JSON; a variant with properties still merges
+      properties:
+        sameType:
+          anyOf:
+            - type: string
+            - type: string
+              enum: [auto]
+        sameTypeNullable:
+          anyOf:
+            - type: integer
+            - type: integer
+              minimum: 0
+            - type: 'null'
+        mixed:
+          anyOf:
+            - type: string
+            - type: number
+        anyValue:
+          anyOf:
+            - {}
+            - type: string
+        objectOrArray:
+          anyOf:
+            - type: object
+              patternProperties:
+                ^(.*)$: {}
+            - type: array
+              items:
+                type: object
+                patternProperties:
+                  ^(.*)$: {}
+        objectWithPropertiesOrArray:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: object
+              properties:
+                name:
+                  type: string
     ExtendedPhoto:
       allOf:
         - $ref: '#/components/schemas/Photo'

@@ -221,6 +221,33 @@ public data class CombinedAnyOf(
 )
 
 /**
+ * anyOf with nothing to merge -> the shared primitive type, or raw JSON; a variant with properties still merges
+ */
+@Serializable
+@Immutable
+public data class NonObjectAnyOf(
+  @SerialName("sameType")
+  public val sameType: String? = null,
+  @SerialName("sameTypeNullable")
+  public val sameTypeNullable: Long? = null,
+  @SerialName("mixed")
+  public val mixed: JsonElement? = null,
+  @SerialName("anyValue")
+  public val anyValue: JsonElement? = null,
+  @SerialName("objectOrArray")
+  public val objectOrArray: JsonElement? = null,
+  @SerialName("objectWithPropertiesOrArray")
+  public val objectWithPropertiesOrArray: ObjectWithPropertiesOrArray? = null,
+) {
+  @Serializable
+  @Immutable
+  public data class ObjectWithPropertiesOrArray(
+    @SerialName("name")
+    public val name: String? = null,
+  )
+}
+
+/**
  * single allOf with sibling properties -> object with merged properties
  */
 @Serializable
