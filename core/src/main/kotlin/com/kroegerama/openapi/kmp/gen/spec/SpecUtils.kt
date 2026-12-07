@@ -242,8 +242,8 @@ fun Schema<*>.requireMergeableVariant(spec: OpenAPI, name: () -> String) {
 /**
  * Collects the effective `required` property names, following the same structure as
  * [resolveProperties]: `$ref` targets, `allOf` members and the single non-null variant of
- * a nullable wrapper. General `anyOf` members are excluded: only one of them has to match,
- * so their `required` lists must not constrain the merged object.
+ * a nullable wrapper. Only one member of a general `anyOf` has to match, so a property is
+ * required there only when every non-`null` member requires it.
  */
 fun Schema<*>.resolveRequired(spec: OpenAPI): Set<String> {
     val collected = mutableSetOf<String>()
@@ -258,6 +258,12 @@ fun Schema<*>.resolveRequired(spec: OpenAPI): Set<String> {
         singleNonNullVariant()?.inner()
         allOf?.forEach { it.inner() }
         required?.let { collected += it }
+        if (sealedVariants() == null) {
+            anyOf?.filterNot { it.isNullType() }?.takeIf { it.size > 1 }
+                ?.map { it.resolveRequired(spec) }
+                ?.reduce { shared, variant -> shared intersect variant }
+                ?.let { collected += it }
+        }
     }
 
     inner()

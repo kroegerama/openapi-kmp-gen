@@ -221,6 +221,20 @@ public data class CombinedAnyOf(
 )
 
 /**
+ * anyOf merge -> a property every variant requires stays non-null
+ */
+@Serializable
+@Immutable
+public data class AnyOfSharedRequired(
+  @SerialName("id")
+  public val id: String,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
+)
+
+/**
  * anyOf with nothing to merge -> the shared primitive type, or raw JSON; a variant with properties still merges
  */
 @Serializable

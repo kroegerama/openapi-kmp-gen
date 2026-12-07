@@ -1,13 +1,16 @@
 package com.kroegerama.kmp.gen.generated31
 
+import com.kroegerama.kmp.gen.generated31.models.AnyOfSharedRequired
 import com.kroegerama.kmp.gen.generated31.models.CombinedAnyOf
 import com.kroegerama.kmp.gen.generated31.models.ExtendedPhoto
 import com.kroegerama.kmp.gen.generated31.models.MergedNullableMember
 import com.kroegerama.kmp.gen.generated31.models.MergedRequiredTest
 import com.kroegerama.kmp.gen.generated31.models.NullableExtendedPhoto
 import com.kroegerama.openapi.kmp.gen.companion.ApiJson
+import kotlinx.serialization.SerializationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /**
  * Schemas built from allOf/anyOf combinations without a discriminator are flattened into a
@@ -58,5 +61,12 @@ class MergedObjectDecodingTest {
             """{"innerRequired":"inner","outerAttr":"outer"}"""
         )
         assertEquals(MergedRequiredTest(innerRequired = "inner", outerAttr = "outer"), decoded)
+    }
+
+    @Test
+    fun anyOfSharedRequiredKeepsRequiredOfEveryVariant() {
+        val decoded = json.decodeFromString<AnyOfSharedRequired>("""{"id":"1","b":"2"}""")
+        assertEquals(AnyOfSharedRequired(id = "1", b = "2"), decoded)
+        assertFailsWith<SerializationException> { json.decodeFromString<AnyOfSharedRequired>("""{"a":"1"}""") }
     }
 }

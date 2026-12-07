@@ -801,6 +801,23 @@ components:
             combinedExtraAttr:
               type: string
       description: anyOf without null type -> object with merged properties
+    AnyOfSharedRequired:
+      anyOf:
+        - type: object
+          required: [ id, a ]
+          properties:
+            id:
+              type: string
+            a:
+              type: string
+        - type: object
+          required: [ id ]
+          properties:
+            id:
+              type: string
+            b:
+              type: string
+      description: anyOf merge -> a property every variant requires stays non-null
     NonObjectAnyOf:
       type: object
       description: anyOf with nothing to merge -> the shared primitive type, or raw JSON; a variant with properties still merges
