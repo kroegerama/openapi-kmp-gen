@@ -1,11 +1,16 @@
 package com.kroegerama.kmp.gen.generated30
 
 import com.kroegerama.kmp.gen.generated30.models.ActionResponse
+import com.kroegerama.kmp.gen.generated30.models.ConstantTypeCat
+import com.kroegerama.kmp.gen.generated30.models.ConstantTypeOneOf
 import com.kroegerama.kmp.gen.generated30.models.CreateActionResponse
 import com.kroegerama.kmp.gen.generated30.models.CreateEventNotification
 import com.kroegerama.kmp.gen.generated30.models.DeleteActionResponse
 import com.kroegerama.kmp.gen.generated30.models.DeleteEventNotification
 import com.kroegerama.kmp.gen.generated30.models.EventNotification
+import com.kroegerama.kmp.gen.generated30.models.ModelOrNullEnumBase
+import com.kroegerama.kmp.gen.generated30.models.ModelOrNullEnumSibling
+import com.kroegerama.kmp.gen.generated30.models.ModelOrNullEnumUnion
 import com.kroegerama.kmp.gen.generated30.models.SealedClass1
 import com.kroegerama.kmp.gen.generated30.models.SealedClass1Child1
 import com.kroegerama.kmp.gen.generated30.models.SealedClass1Child2
@@ -88,6 +93,34 @@ class SealedRoundTripTest {
             SealedClass2Child2(commonAttr = "common", child2Only = "two"),
             discriminatorProperty = "#discriminator",
             expectedDiscriminator = "C2",
+        )
+    }
+
+    @Test
+    fun modelOrNullEnumVariantsRoundTrip() {
+        roundTrip<ModelOrNullEnumUnion>(
+            ModelOrNullEnumBase(a = "a"),
+            discriminatorProperty = "type",
+            expectedDiscriminator = "ModelOrNullEnum",
+        )
+        roundTrip<ModelOrNullEnumUnion>(
+            ModelOrNullEnumSibling(b = "b"),
+            discriminatorProperty = "type",
+            expectedDiscriminator = "ModelOrNullEnumSibling",
+        )
+    }
+
+    @Test
+    fun constantTypeVariantsRoundTrip() {
+        roundTrip<ConstantTypeOneOf>(
+            ConstantTypeCat(meow = "m"),
+            discriminatorProperty = "type",
+            expectedDiscriminator = "cat",
+        )
+        roundTrip<ConstantTypeOneOf>(
+            ConstantTypeOneOf.OneOf1(bark = "b"),
+            discriminatorProperty = "type",
+            expectedDiscriminator = "dog",
         )
     }
 }

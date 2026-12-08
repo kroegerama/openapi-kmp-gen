@@ -19,16 +19,31 @@ import com.kroegerama.kmp.gen.generated31.models.DateTime
 import com.kroegerama.kmp.gen.generated31.models.DefaultValue
 import com.kroegerama.kmp.gen.generated31.models.HybridBody200Response
 import com.kroegerama.kmp.gen.generated31.models.HybridBodyRequest
+import com.kroegerama.kmp.gen.generated31.models.InlineAnyOfItems200Response
+import com.kroegerama.kmp.gen.generated31.models.InlineItems200Response
+import com.kroegerama.kmp.gen.generated31.models.InlineItemsJoinedStates
+import com.kroegerama.kmp.gen.generated31.models.InlineItemsRequest
+import com.kroegerama.kmp.gen.generated31.models.InlineItemsStates
+import com.kroegerama.kmp.gen.generated31.models.InlineNestedItems200Response
 import com.kroegerama.kmp.gen.generated31.models.IntegerTest
 import com.kroegerama.kmp.gen.generated31.models.MethodBodiesRequest
 import com.kroegerama.kmp.gen.generated31.models.MixedBodyRequest
 import com.kroegerama.kmp.gen.generated31.models.MultipartTypedRequest
+import com.kroegerama.kmp.gen.generated31.models.NotFoundResponse
 import com.kroegerama.kmp.gen.generated31.models.NullableResponse200Response
 import com.kroegerama.kmp.gen.generated31.models.NumberTest
 import com.kroegerama.kmp.gen.generated31.models.Photo
 import com.kroegerama.kmp.gen.generated31.models.PostMethodBodiesRequest
 import com.kroegerama.kmp.gen.generated31.models.SerialTest
 import com.kroegerama.kmp.gen.generated31.models.SharedBodyModel
+import com.kroegerama.kmp.gen.generated31.models.SharedBodyModelResponse
+import com.kroegerama.kmp.gen.generated31.models.SharedGroupsItemsResponse
+import com.kroegerama.kmp.gen.generated31.models.SharedInlineBody
+import com.kroegerama.kmp.gen.generated31.models.SharedInlineList
+import com.kroegerama.kmp.gen.generated31.models.SharedInlineListItemsResponse
+import com.kroegerama.kmp.gen.generated31.models.SharedInlineResult
+import com.kroegerama.kmp.gen.generated31.models.SharedRowsResponse
+import com.kroegerama.kmp.gen.generated31.models.SharedStates
 import com.kroegerama.kmp.gen.generated31.models.TypedHybrid
 import com.kroegerama.kmp.gen.generated31.models.UrlencodedTypedRequest
 import com.kroegerama.openapi.kmp.gen.`companion`.AuthPlugin.Plugin.authKeys
@@ -458,6 +473,7 @@ public object DefaultApi {
     image: FilePart,
     document: FilePart? = null,
     files: List<FilePart>? = null,
+    filesWithoutItems: List<FilePart>? = null,
     wildcard: FilePart? = null,
     notes: FilePart? = null,
     encoded: String? = null,
@@ -474,6 +490,9 @@ public object DefaultApi {
       appendFilePart(name = "document", value = document, defaultContentType = ContentType.parse("application/pdf"))
       files?.forEach {
         appendFilePart(name = "files", value = it, defaultContentType = ContentType.parse("application/octet-stream"))
+      }
+      filesWithoutItems?.forEach {
+        appendFilePart(name = "filesWithoutItems", value = it, defaultContentType = ContentType.parse("application/octet-stream"))
       }
       appendFilePart(name = "wildcard", value = wildcard, defaultContentType = ContentType.parse("application/octet-stream"))
       appendFilePart(name = "notes", value = notes, defaultContentType = ContentType.parse("text/plain; charset=utf-8"))
@@ -509,6 +528,70 @@ public object DefaultApi {
       "multipartXml",
     )
     setBody(body)
+    decorator()
+  }
+
+  /**
+   * `POST /multipartUnion`
+   *
+   * @return anyOf with a binary variant -> file part, other anyOf -> value part
+   */
+  public suspend fun multipartUnion(
+    `value`: JsonElement,
+    image: FilePart,
+    decorator: HttpRequestBuilder.() -> Unit = {},
+  ): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "multipartUnion",
+    )
+    setBody(MultiPartFormDataContent(formData {
+      appendSerializedPart(name = "value", value = `value`, json = Api.json)
+      appendFilePart(name = "image", value = image, defaultContentType = ContentType.parse("application/octet-stream"))
+    }))
+    decorator()
+  }
+
+  /**
+   * `POST /multipartRawOneOf`
+   *
+   * @return oneOf that is raw JSON and has no binary variant -> value part
+   */
+  public suspend fun multipartRawOneOf(`value`: JsonElement, decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "multipartRawOneOf",
+    )
+    setBody(MultiPartFormDataContent(formData {
+      appendSerializedPart(name = "value", value = `value`, json = Api.json)
+    }))
+    decorator()
+  }
+
+  /**
+   * `POST /multipartConflict`
+   *
+   * @param limit documented and deprecated in the last variant
+   * Example: 10
+   * @return conflicting types with a binary variant -> file part, other conflicting types -> value part
+   */
+  public suspend fun multipartConflict(
+    limit: JsonElement,
+    `file`: FilePart,
+    a: String? = null,
+    b: String? = null,
+    decorator: HttpRequestBuilder.() -> Unit = {},
+  ): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "multipartConflict",
+    )
+    setBody(MultiPartFormDataContent(formData {
+      appendSerializedPart(name = "limit", value = limit, json = Api.json)
+      appendFilePart(name = "file", value = `file`, defaultContentType = ContentType.parse("application/octet-stream"))
+      appendSerializedPart(name = "a", value = a, json = Api.json)
+      appendSerializedPart(name = "b", value = b, json = Api.json)
+    }))
     decorator()
   }
 
@@ -661,6 +744,173 @@ public object DefaultApi {
     this.method = HttpMethod.parse("GET")
     this.url.appendPathSegments(
       "instantListResponse",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /inlineItems`
+   *
+   * @return array of inline objects
+   */
+  public suspend fun inlineItems(
+    states: InlineItemsStates? = null,
+    joinedStates: InlineItemsJoinedStates? = null,
+    decorator: HttpRequestBuilder.() -> Unit = {},
+  ): Either<CallException, HttpCallResponse<InlineItems200Response>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "inlineItems",
+    )
+    appendSerializedQueryParameter(name = "states", value = states, explode = true, json = Api.json)
+    appendSerializedQueryParameter(name = "joinedStates", value = joinedStates, explode = false, json = Api.json)
+    decorator()
+  }
+
+  /**
+   * `POST /inlineItems`
+   *
+   * @return map of inline objects as the body
+   */
+  public suspend fun inlineMapBody(body: InlineItemsRequest, decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "inlineItems",
+    )
+    contentType(ContentType.Application.Json)
+    setBody(body)
+    decorator()
+  }
+
+  /**
+   * `GET /inlineAnyOfItems`
+   *
+   * @return anyOf of two equal arrays of inline objects
+   */
+  public suspend fun inlineAnyOfItems(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<InlineAnyOfItems200Response>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "inlineAnyOfItems",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /inlineNestedItems`
+   *
+   * @return nullable inline objects in nested arrays
+   */
+  public suspend fun inlineNestedItems(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<InlineNestedItems200Response>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "inlineNestedItems",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInline`
+   *
+   * @return inline object used by two operations
+   */
+  public suspend fun sharedInlineGet(states: SharedStates? = null, decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedInlineResult>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInline",
+    )
+    appendSerializedQueryParameter(name = "states", value = states, explode = true, json = Api.json)
+    decorator()
+  }
+
+  /**
+   * `POST /sharedInline`
+   *
+   * @return inline object used by two operations
+   */
+  public suspend fun sharedInlinePost(body: SharedInlineBody, decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedInlineResult>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "sharedInline",
+    )
+    contentType(ContentType.Application.Json)
+    setBody(body)
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInlineList`
+   *
+   * @return array of inline objects
+   */
+  public suspend fun sharedInlineList(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedInlineList>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInlineList",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInlineConflict`
+   *
+   * @return the name is already used by a different schema
+   */
+  public suspend fun sharedInlineConflict(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedBodyModelResponse>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInlineConflict",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInlineSpelling`
+   *
+   * @return the Kotlin name is already used by a different schema
+   */
+  public suspend fun sharedInlineSpelling(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<NotFoundResponse>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInlineSpelling",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInlineRows`
+   *
+   * @return the name of the item class is already used by a different schema
+   */
+  public suspend fun sharedInlineRows(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedRowsResponse>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInlineRows",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInlineListItems`
+   *
+   * @return the name is already used by the item class of SharedInlineList
+   */
+  public suspend fun sharedInlineListItems(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedInlineListItemsResponse>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInlineListItems",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /sharedInlineGroups`
+   *
+   * @return the name is already used by the item class of the schema SharedGroups
+   */
+  public suspend fun sharedInlineGroups(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<SharedGroupsItemsResponse>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "sharedInlineGroups",
     )
     decorator()
   }

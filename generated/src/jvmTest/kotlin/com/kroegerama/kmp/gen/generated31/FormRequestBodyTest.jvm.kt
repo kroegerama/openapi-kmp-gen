@@ -14,6 +14,7 @@ import io.ktor.client.request.forms.formData
 import io.ktor.client.utils.EmptyContent
 import io.ktor.http.ContentType
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
@@ -113,6 +114,22 @@ class FormRequestBodyTest {
     }
 
     @Test
+    fun arrayWithoutItemsSendsFiles() = runTest {
+        val request = capture {
+            DefaultApi.multipartMediaTypes(
+                image = FilePart(byteArrayOf(1)),
+                filesWithoutItems = listOf(FilePart(byteArrayOf(2), filename = "a.bin"), FilePart(byteArrayOf(3), filename = "b.bin"))
+            )
+        }
+
+        val (first, second) = request.renderParts().drop(1)
+        assertEquals("""form-data; name="filesWithoutItems"; filename="a.bin"""", first.header("Content-Disposition"))
+        assertEquals(byteArrayOf(2).toLatin1String(), first.body)
+        assertEquals("""form-data; name="filesWithoutItems"; filename="b.bin"""", second.header("Content-Disposition"))
+        assertEquals(byteArrayOf(3).toLatin1String(), second.body)
+    }
+
+    @Test
     fun wildcardContentMediaTypeFallsBackToOctetStream() = runTest {
         val request = capture {
             DefaultApi.multipartMediaTypes(image = FilePart(byteArrayOf(1)), wildcard = FilePart(byteArrayOf(2)))
@@ -174,6 +191,48 @@ class FormRequestBodyTest {
     }
 
     @Test
+    fun unionPartsSendValueAndFile() = runTest {
+        val request = capture {
+            DefaultApi.multipartUnion(value = JsonPrimitive(5), image = FilePart(byteArrayOf(1, 2), filename = "a.png"))
+        }
+
+        val (value, image) = request.renderParts()
+        assertEquals("""form-data; name="value"""", value.header("Content-Disposition"))
+        assertNull(value.header("Content-Type"))
+        assertEquals("5", value.body)
+        assertEquals("""form-data; name="image"; filename="a.png"""", image.header("Content-Disposition"))
+        assertEquals(byteArrayOf(1, 2).toLatin1String(), image.body)
+    }
+
+    @Test
+    fun rawOneOfPartWithoutFileVariantSendsValue() = runTest {
+        val request = capture {
+            DefaultApi.multipartRawOneOf(value = JsonPrimitive(5))
+        }
+
+        val value = request.renderParts().single()
+        assertEquals("""form-data; name="value"""", value.header("Content-Disposition"))
+        assertNull(value.header("Content-Type"))
+        assertEquals("5", value.body)
+    }
+
+    @Test
+    fun conflictingPartsSendValueAndFile() = runTest {
+        val request = capture {
+            DefaultApi.multipartConflict(limit = JsonPrimitive("all"), file = FilePart(byteArrayOf(3, 4), filename = "data.bin"), b = "x")
+        }
+
+        val (limit, file, b) = request.renderParts()
+        assertEquals("""form-data; name="limit"""", limit.header("Content-Disposition"))
+        assertNull(limit.header("Content-Type"))
+        assertEquals("all", limit.body)
+        assertEquals("""form-data; name="file"; filename="data.bin"""", file.header("Content-Disposition"))
+        assertEquals(byteArrayOf(3, 4).toLatin1String(), file.body)
+        assertEquals("b", b.name)
+        assertEquals("x", b.body)
+    }
+
+    @Test
     fun optionalMultipartBodySendsPresentParts() = runTest {
         val request = capture {
             DefaultApi.multipartOptional(file = FilePart(byteArrayOf(7, 8), filename = "data.bin"))
@@ -231,7 +290,7 @@ class FormRequestBodyTest {
     }
 }
 
-private class RenderedPart(
+internal class RenderedPart(
     val headers: List<String>,
     val body: String
 ) {
@@ -247,7 +306,7 @@ private class RenderedPart(
 }
 
 // splits the rendered multipart body into parts, one byte per char
-private suspend fun HttpRequestData.renderParts(): List<RenderedPart> {
+internal suspend fun HttpRequestData.renderParts(): List<RenderedPart> {
     val rendered = body.toByteArray().toLatin1String()
     val delimiter = rendered.substringBefore("\r\n")
     return rendered.split(delimiter).drop(1).dropLast(1).map { raw ->
@@ -259,6 +318,6 @@ private suspend fun HttpRequestData.renderParts(): List<RenderedPart> {
     }
 }
 
-private fun ByteArray.toLatin1String(): String = buildString(size) {
+internal fun ByteArray.toLatin1String(): String = buildString(size) {
     this@toLatin1String.forEach { append((it.toInt() and 0xFF).toChar()) }
 }

@@ -5,6 +5,7 @@ import com.kroegerama.kmp.gen.generated30.models.ClosedAlias
 import com.kroegerama.kmp.gen.generated30.models.ClosedEmpty
 import com.kroegerama.kmp.gen.generated30.models.ClosedObject
 import com.kroegerama.kmp.gen.generated30.models.CollidingHybrid
+import com.kroegerama.kmp.gen.generated30.models.ConflictingHybrid
 import com.kroegerama.kmp.gen.generated30.models.FreeFormHybrid
 import com.kroegerama.kmp.gen.generated30.models.FreeFormMap
 import com.kroegerama.kmp.gen.generated30.models.HybridOwner
@@ -16,6 +17,7 @@ import com.kroegerama.kmp.gen.generated30.models.MapWithSiblings
 import com.kroegerama.kmp.gen.generated30.models.NestedHybrid
 import com.kroegerama.kmp.gen.generated30.models.NestedNameHybrid
 import com.kroegerama.kmp.gen.generated30.models.NullableFreeFormMap
+import com.kroegerama.kmp.gen.generated30.models.NullableInOneVariantHybrid
 import com.kroegerama.kmp.gen.generated30.models.NullableValueHybrid
 import com.kroegerama.kmp.gen.generated30.models.OverridingHybrid
 import com.kroegerama.kmp.gen.generated30.models.Photo
@@ -25,6 +27,7 @@ import com.kroegerama.kmp.gen.generated30.models.SealedHybridChild2
 import com.kroegerama.kmp.gen.generated30.models.TypedHybrid
 import com.kroegerama.kmp.gen.generated30.models.UntaggedHybridB
 import com.kroegerama.kmp.gen.generated30.models.UntaggedHybridUnion
+import com.kroegerama.kmp.gen.generated30.models.WidenedHybrid
 import com.kroegerama.openapi.kmp.gen.companion.ApiJson
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -73,6 +76,38 @@ class AdditionalPropertiesRoundTripTest {
             InheritedHybrid(id = 4L, extra = true, additionalProperties = mapOf("created" to Instant.parse("2026-05-05T10:15:30Z")))
         )
         assertRoundTrip(OverridingHybrid(id = 5L, additionalProperties = mapOf("first" to 1L)))
+    }
+
+    @Test
+    fun differentValueTypesOfAnyOfVariantsKeepEveryValue() {
+        val input = """{"a":"x","extra":"text","count":1}"""
+        val expected = ConflictingHybrid(
+            a = "x",
+            additionalProperties = buildJsonObject {
+                put("extra", "text")
+                put("count", 1)
+            }
+        )
+
+        assertEquals(expected, json.decodeFromString<ConflictingHybrid>(input))
+        assertEquals(input, json.encodeToString(expected))
+    }
+
+    @Test
+    fun compatibleValueTypesOfAnyOfVariantsAreWidened() {
+        val decoded = json.decodeFromString<WidenedHybrid>("""{"a":"x","half":0.5,"one":1}""")
+
+        assertEquals(WidenedHybrid(a = "x", additionalProperties = mapOf("half" to 0.5, "one" to 1.0)), decoded)
+        assertRoundTrip(decoded)
+    }
+
+    @Test
+    fun nullValuesOfOneAnyOfVariantAreKept() {
+        val input = """{"a":"x","present":"yes","absent":null}"""
+        val expected = NullableInOneVariantHybrid(a = "x", additionalProperties = mapOf("present" to "yes", "absent" to null))
+
+        assertEquals(expected, json.decodeFromString<NullableInOneVariantHybrid>(input))
+        assertEquals(input, json.encodeToString(expected))
     }
 
     @Test

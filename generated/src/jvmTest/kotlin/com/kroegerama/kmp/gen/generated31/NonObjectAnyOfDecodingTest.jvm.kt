@@ -10,8 +10,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * anyOf properties with nothing to merge decode as the shared primitive type, or as raw JSON when the
- * variants differ. A variant that declares properties still merges into an object.
+ * anyOf properties with an array, primitive or free-form variant decode as the shared or wider primitive type, or as
+ * raw JSON when there is none, even if one of the variants declares properties.
  */
 class NonObjectAnyOfDecodingTest {
 
@@ -45,8 +45,60 @@ class NonObjectAnyOfDecodingTest {
     }
 
     @Test
-    fun variantWithPropertiesStillMerges() {
-        val decoded = json.decodeFromString<NonObjectAnyOf>("""{"objectWithPropertiesOrArray":{"name":"n"}}""")
-        assertEquals(NonObjectAnyOf.ObjectWithPropertiesOrArray(name = "n"), decoded.objectWithPropertiesOrArray)
+    fun objectWithPropertiesKeepsTheOtherVariant() {
+        val named = buildJsonObject { put("name", "n") }
+        val names = JsonArray(listOf(JsonPrimitive("a")))
+        assertEquals(
+            NonObjectAnyOf(
+                objectWithPropertiesOrArray = named,
+                objectWithPropertiesOrString = named,
+                objectWithPropertiesOrRefArray = named
+            ),
+            json.decodeFromString<NonObjectAnyOf>(
+                """
+                {
+                  "objectWithPropertiesOrArray": {"name":"n"},
+                  "objectWithPropertiesOrString": {"name":"n"},
+                  "objectWithPropertiesOrRefArray": {"name":"n"}
+                }
+                """
+            )
+        )
+        assertEquals(
+            NonObjectAnyOf(
+                objectWithPropertiesOrArray = names,
+                objectWithPropertiesOrString = JsonPrimitive("a"),
+                objectWithPropertiesOrRefArray = names
+            ),
+            json.decodeFromString<NonObjectAnyOf>(
+                """{"objectWithPropertiesOrArray":["a"],"objectWithPropertiesOrString":"a","objectWithPropertiesOrRefArray":["a"]}"""
+            )
+        )
+    }
+
+    @Test
+    fun referencedStringEnumsDecodeAsString() {
+        assertEquals(
+            NonObjectAnyOf(stringOrRefEnum = "other", refEnums = "old1"),
+            json.decodeFromString<NonObjectAnyOf>("""{"stringOrRefEnum":"other","refEnums":"old1"}""")
+        )
+    }
+
+    @Test
+    fun compatiblePrimitivesDecodeAsTheWiderType() {
+        assertEquals(
+            NonObjectAnyOf(integerOrNumber = 1.5, uuidOrString = "no uuid", nullableNumberOrInteger = 2.5),
+            json.decodeFromString<NonObjectAnyOf>("""{"integerOrNumber":1.5,"uuidOrString":"no uuid","nullableNumberOrInteger":2.5}""")
+        )
+        assertEquals(
+            NonObjectAnyOf(integerOrNumber = 1.0, nullableNumberOrInteger = null),
+            json.decodeFromString<NonObjectAnyOf>("""{"integerOrNumber":1,"nullableNumberOrInteger":null}""")
+        )
+    }
+
+    @Test
+    fun variantWithSeveralTypesKeepsTheRawValue() {
+        assertEquals(JsonPrimitive("a"), json.decodeFromString<NonObjectAnyOf>("""{"severalTypes":"a"}""").severalTypes)
+        assertEquals(JsonPrimitive(1), json.decodeFromString<NonObjectAnyOf>("""{"severalTypes":1}""").severalTypes)
     }
 }

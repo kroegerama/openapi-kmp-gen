@@ -29,8 +29,7 @@ class Generator(
         ).parseAndResolve()
 
         val specModel = SpecConverter(
-            spec = spec,
-            options = options
+            openAPI = spec
         ).convert(createdAt)
 
         printSpecModel(specModel)

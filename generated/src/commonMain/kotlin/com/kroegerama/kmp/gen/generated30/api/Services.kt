@@ -19,6 +19,12 @@ import com.kroegerama.kmp.gen.generated30.models.DateTime
 import com.kroegerama.kmp.gen.generated30.models.DefaultValue
 import com.kroegerama.kmp.gen.generated30.models.HybridBody200Response
 import com.kroegerama.kmp.gen.generated30.models.HybridBodyRequest
+import com.kroegerama.kmp.gen.generated30.models.InlineAnyOfItems200Response
+import com.kroegerama.kmp.gen.generated30.models.InlineItems200Response
+import com.kroegerama.kmp.gen.generated30.models.InlineItemsJoinedStates
+import com.kroegerama.kmp.gen.generated30.models.InlineItemsRequest
+import com.kroegerama.kmp.gen.generated30.models.InlineItemsStates
+import com.kroegerama.kmp.gen.generated30.models.InlineNestedItems200Response
 import com.kroegerama.kmp.gen.generated30.models.IntegerTest
 import com.kroegerama.kmp.gen.generated30.models.MethodBodiesRequest
 import com.kroegerama.kmp.gen.generated30.models.MixedBodyRequest
@@ -420,6 +426,54 @@ public object DefaultApi {
   }
 
   /**
+   * `POST /multipartUnion`
+   *
+   * @return anyOf with a binary variant -> file part, other anyOf -> value part
+   */
+  public suspend fun multipartUnion(
+    `value`: JsonElement,
+    image: FilePart,
+    decorator: HttpRequestBuilder.() -> Unit = {},
+  ): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "multipartUnion",
+    )
+    setBody(MultiPartFormDataContent(formData {
+      appendSerializedPart(name = "value", value = `value`, json = Api.json)
+      appendFilePart(name = "image", value = image, defaultContentType = ContentType.parse("application/octet-stream"))
+    }))
+    decorator()
+  }
+
+  /**
+   * `POST /multipartConflict`
+   *
+   * @param limit documented and deprecated in the last variant
+   * Example: 10
+   * @return conflicting types with a binary variant -> file part, other conflicting types -> value part
+   */
+  public suspend fun multipartConflict(
+    limit: JsonElement,
+    `file`: FilePart,
+    a: String? = null,
+    b: String? = null,
+    decorator: HttpRequestBuilder.() -> Unit = {},
+  ): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "multipartConflict",
+    )
+    setBody(MultiPartFormDataContent(formData {
+      appendSerializedPart(name = "limit", value = limit, json = Api.json)
+      appendFilePart(name = "file", value = `file`, defaultContentType = ContentType.parse("application/octet-stream"))
+      appendSerializedPart(name = "a", value = a, json = Api.json)
+      appendSerializedPart(name = "b", value = b, json = Api.json)
+    }))
+    decorator()
+  }
+
+  /**
    * `PUT /methodBodies`
    *
    * @return OK
@@ -568,6 +622,66 @@ public object DefaultApi {
     this.method = HttpMethod.parse("GET")
     this.url.appendPathSegments(
       "instantListResponse",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /inlineItems`
+   *
+   * @return array of inline objects
+   */
+  public suspend fun inlineItems(
+    states: InlineItemsStates? = null,
+    joinedStates: InlineItemsJoinedStates? = null,
+    decorator: HttpRequestBuilder.() -> Unit = {},
+  ): Either<CallException, HttpCallResponse<InlineItems200Response>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "inlineItems",
+    )
+    appendSerializedQueryParameter(name = "states", value = states, explode = true, json = Api.json)
+    appendSerializedQueryParameter(name = "joinedStates", value = joinedStates, explode = false, json = Api.json)
+    decorator()
+  }
+
+  /**
+   * `POST /inlineItems`
+   *
+   * @return map of inline objects as the body
+   */
+  public suspend fun inlineMapBody(body: InlineItemsRequest, decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("POST")
+    this.url.appendPathSegments(
+      "inlineItems",
+    )
+    contentType(ContentType.Application.Json)
+    setBody(body)
+    decorator()
+  }
+
+  /**
+   * `GET /inlineAnyOfItems`
+   *
+   * @return anyOf of two equal arrays of inline objects
+   */
+  public suspend fun inlineAnyOfItems(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<InlineAnyOfItems200Response>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "inlineAnyOfItems",
+    )
+    decorator()
+  }
+
+  /**
+   * `GET /inlineNestedItems`
+   *
+   * @return nullable inline objects in nested arrays
+   */
+  public suspend fun inlineNestedItems(decorator: HttpRequestBuilder.() -> Unit = {}): Either<CallException, HttpCallResponse<InlineNestedItems200Response>> = Api.client.eitherRequest {
+    this.method = HttpMethod.parse("GET")
+    this.url.appendPathSegments(
+      "inlineNestedItems",
     )
     decorator()
   }
