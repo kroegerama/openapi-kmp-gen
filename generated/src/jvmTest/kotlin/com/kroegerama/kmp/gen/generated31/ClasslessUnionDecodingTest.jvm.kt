@@ -48,7 +48,7 @@ class ClasslessUnionDecodingTest {
             """{"stringOrArray":["a"],"nullableStringOrInteger":1}"""
         )
         assertRoundTrip(
-            SeveralTypes(stringOrArray = JsonPrimitive("a"), nullableStringOrInteger = null, modelOrSeveralTypes = JsonPrimitive("b")),
+            SeveralTypes(stringOrArray = JsonPrimitive("a"), nullableStringOrInteger = null, modelOrSeveralTypes = SeveralTypes.ModelOrSeveralTypes.OneOf1(JsonPrimitive("b"))),
             """{"stringOrArray":"a","nullableStringOrInteger":null,"modelOrSeveralTypes":"b"}"""
         )
     }

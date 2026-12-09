@@ -1178,7 +1178,7 @@ components:
       enum: [ old1 ]
     NonObjectAnyOf:
       type: object
-      description: anyOf with an array or primitive variant -> the shared or wider primitive type, or raw JSON
+      description: anyOf with an array or primitive variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
       properties:
         mixed:
           anyOf:
@@ -1221,6 +1221,34 @@ components:
               properties:
                 name:
                   type: string
+        booleanOrObject:
+          anyOf:
+            - type: boolean
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: a boolean next to an object -> shape union
+        arrayStringOrObject:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: string
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: an array, a string and an object -> shape union with a variant per shape
+        primitivesOrObject:
+          anyOf:
+            - type: string
+            - type: boolean
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: two primitives next to an object share a shape -> raw JSON
         stringOrRefEnum:
           anyOf:
             - type: string

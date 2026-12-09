@@ -12,8 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * anyOf properties with an array or primitive variant decode as the shared or wider primitive type, or as raw JSON
- * when there is none, even if one of the variants declares properties.
+ * anyOf properties with an array or primitive variant decode as the shared or wider primitive type, as a shape union
+ * when each variant has its own JSON shape, or as raw JSON otherwise.
  */
 class NonObjectAnyOfDecodingTest {
 
@@ -21,13 +21,11 @@ class NonObjectAnyOfDecodingTest {
 
     @Test
     fun objectWithPropertiesKeepsTheOtherVariant() {
-        val named = buildJsonObject { put("name", "n") }
-        val names = JsonArray(listOf(JsonPrimitive("a")))
         assertEquals(
             NonObjectAnyOf(
-                objectWithPropertiesOrArray = named,
-                objectWithPropertiesOrString = named,
-                objectWithPropertiesOrRefArray = named
+                objectWithPropertiesOrArray = NonObjectAnyOf.ObjectWithPropertiesOrArray.OneOf1(NonObjectAnyOf.ObjectWithPropertiesOrArray.OneOf1.Value(name = "n")),
+                objectWithPropertiesOrString = NonObjectAnyOf.ObjectWithPropertiesOrString.OneOf1(NonObjectAnyOf.ObjectWithPropertiesOrString.OneOf1.Value(name = "n")),
+                objectWithPropertiesOrRefArray = NonObjectAnyOf.ObjectWithPropertiesOrRefArray.OneOf1(NonObjectAnyOf.ObjectWithPropertiesOrRefArray.OneOf1.Value(name = "n"))
             ),
             json.decodeFromString<NonObjectAnyOf>(
                 """
@@ -41,9 +39,9 @@ class NonObjectAnyOfDecodingTest {
         )
         assertEquals(
             NonObjectAnyOf(
-                objectWithPropertiesOrArray = names,
-                objectWithPropertiesOrString = JsonPrimitive("a"),
-                objectWithPropertiesOrRefArray = names
+                objectWithPropertiesOrArray = NonObjectAnyOf.ObjectWithPropertiesOrArray.OneOf0(listOf("a")),
+                objectWithPropertiesOrString = NonObjectAnyOf.ObjectWithPropertiesOrString.OneOf0("a"),
+                objectWithPropertiesOrRefArray = NonObjectAnyOf.ObjectWithPropertiesOrRefArray.OneOf0(listOf("a"))
             ),
             json.decodeFromString<NonObjectAnyOf>(
                 """{"objectWithPropertiesOrArray":["a"],"objectWithPropertiesOrString":"a","objectWithPropertiesOrRefArray":["a"]}"""
@@ -85,5 +83,32 @@ class NonObjectAnyOfDecodingTest {
 
         val map: RecursiveMapA = json.decodeFromString("""{"a":{"b":{}}}""")
         assertEquals("""{"a":{"b":{}}}""", json.encodeToString(map))
+    }
+
+    @Test
+    fun variantsWithTheirOwnShapeDecodeTyped() {
+        assertEquals(
+            NonObjectAnyOf(
+                booleanOrObject = NonObjectAnyOf.BooleanOrObject.OneOf0(true),
+                arrayStringOrObject = NonObjectAnyOf.ArrayStringOrObject.OneOf0(listOf("a"))
+            ),
+            json.decodeFromString<NonObjectAnyOf>("""{"booleanOrObject":true,"arrayStringOrObject":["a"]}""")
+        )
+        assertEquals(
+            NonObjectAnyOf(
+                booleanOrObject = NonObjectAnyOf.BooleanOrObject.OneOf1(NonObjectAnyOf.BooleanOrObject.OneOf1.Value(name = "n")),
+                arrayStringOrObject = NonObjectAnyOf.ArrayStringOrObject.OneOf1("a")
+            ),
+            json.decodeFromString<NonObjectAnyOf>("""{"booleanOrObject":{"name":"n"},"arrayStringOrObject":"a"}""")
+        )
+        val value = NonObjectAnyOf(arrayStringOrObject = NonObjectAnyOf.ArrayStringOrObject.OneOf2(NonObjectAnyOf.ArrayStringOrObject.OneOf2.Value(name = "n")))
+        assertEquals("""{"arrayStringOrObject":{"name":"n"}}""", json.encodeToString(value))
+        assertEquals(value, json.decodeFromString<NonObjectAnyOf>(json.encodeToString(value)))
+    }
+
+    @Test
+    fun variantsSharingAShapeKeepTheRawValue() {
+        assertEquals(JsonPrimitive(true), json.decodeFromString<NonObjectAnyOf>("""{"primitivesOrObject":true}""").primitivesOrObject)
+        assertEquals(buildJsonObject { put("name", "n") }, json.decodeFromString<NonObjectAnyOf>("""{"primitivesOrObject":{"name":"n"}}""").primitivesOrObject)
     }
 }

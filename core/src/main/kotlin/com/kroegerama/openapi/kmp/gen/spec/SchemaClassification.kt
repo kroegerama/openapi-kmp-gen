@@ -118,7 +118,8 @@ private fun Schema<*>.isRecursiveCollection(spec: ClassifiedSpec): Boolean {
 
 /**
  * The type of an `anyOf` without a discriminator: the shared or wider type of primitive variants (string enums count as strings), the shared type
- * of array or map variants, or an object when properties or a map are declared and no variant is an array or primitive. Everything else is raw JSON.
+ * of array or map variants, an object when properties or a map are declared and no variant is an array or primitive, or a union told apart by
+ * JSON shape when each variant has its own shape. Everything else is raw JSON.
  */
 private fun Schema<*>.anyOfType(spec: ClassifiedSpec, path: ClassifiedSpec.Path): SpecSchemaType {
     val variants = resolveVariants(anyOf, spec, path)
@@ -130,8 +131,22 @@ private fun Schema<*>.anyOfType(spec: ClassifiedSpec, path: ClassifiedSpec.Path)
             types.none { it.isPrimitiveOrEnum() } &&
             variants.none { it.hasSeveralTypes() } &&
             (hasAdditionalProperties() || variants.zip(types).any { (variant, type) -> variant.declaresProperties(type) })
-    return if (isObject) SpecSchemaType.Object else SpecSchemaType.Raw
+    if (isObject) return SpecSchemaType.Object
+    // a value can only match one variant when the shapes differ, so the anyOf acts as a oneOf; a file can't be a JSON value
+    val isShapeUnion = variants.none { it.isFile(spec) } && shapeVariants(spec, path) != null
+    return if (isShapeUnion) SpecSchemaType.Sealed else SpecSchemaType.Raw
 }
+
+/** Whether this resolved variant is a binary string or an array of them, which multipart requests send as files. */
+private fun Schema<*>.isFile(spec: ClassifiedSpec): Boolean {
+    if (isBinary()) return true
+    if (resolveType() != "array") return false
+    return itemsSchema().resolveWrappers(spec, allowUnresolvable = true).isBinary()
+}
+
+// Only the declared type and format, so that a check doesn't classify schemas that are being classified.
+private fun Schema<*>.isBinary(): Boolean =
+    resolveType() == "string" && (format == "binary" || contentMediaType != null && contentEncoding == null)
 
 /**
  * The shared or wider type of primitive union variants, or raw JSON when there is none.
@@ -210,7 +225,11 @@ private fun Schema<*>.sealedType(spec: ClassifiedSpec, path: ClassifiedSpec.Path
     val variants = resolveVariants(oneOf, spec, path)
     val types = variants.map { it.getSpecType(spec, path + this) }
     // a reference that can't be resolved fails later, when the sealed type is converted
-    val haveClasses = types.all { it == SpecSchemaType.Object || it == SpecSchemaType.Sealed || it == SpecSchemaType.Ref }
+    // a union told apart by JSON shape is a value class wrapper, which can't take a discriminator
+    val haveClasses = variants.zip(types).all { (variant, type) ->
+        type == SpecSchemaType.Object || type == SpecSchemaType.Ref ||
+                type == SpecSchemaType.Sealed && variant.shapeVariants(spec, path + this) == null
+    }
     if (haveClasses && hasNamedVariants(spec) || shapeVariants(spec, path) != null) return SpecSchemaType.Sealed
     return primitiveUnionType(variants, types) ?: SpecSchemaType.Raw
 }
@@ -251,7 +270,7 @@ private fun Schema<*>.unionVariants(spec: ClassifiedSpec): List<Schema<*>> =
     sealedVariants(spec) ?: anyOf.orEmpty().filterNot { it.isNullVariant(spec) }
 
 /**
- * The variants of a `oneOf` without a discriminator that are told apart by JSON shape, each with the shapes it covers.
+ * The variants of a `oneOf` or `anyOf` without a discriminator that are told apart by JSON shape, each with the shapes it covers.
  *
  * @param spec the spec that contains the referenced schemas
  * @param path the schemas that are already being classified
@@ -261,8 +280,9 @@ internal fun Schema<*>.shapeVariants(
     spec: ClassifiedSpec,
     path: ClassifiedSpec.Path = spec.emptyPath
 ): List<Pair<Set<SpecSchema.ShapeUnion.Shape>, Schema<*>>>? {
-    if (discriminator != null || oneOf.isNullOrEmpty()) return null
-    val variants = sealedVariants(spec)?.map { variant ->
+    if (discriminator != null) return null
+    val unionVariants = sealedVariants(spec) ?: anyOf?.filterNot { it.isNullVariant(spec) }?.takeIf { it.size > 1 }
+    val variants = unionVariants?.map { variant ->
         (variant.jsonShapes(spec, path + this) ?: return null) to variant
     } ?: return null
     val shapes = variants.flatMap { it.first }

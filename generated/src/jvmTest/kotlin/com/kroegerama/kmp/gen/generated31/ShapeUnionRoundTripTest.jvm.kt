@@ -5,6 +5,9 @@ import com.kroegerama.kmp.gen.generated31.models.FreeFormVariantShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.InlineShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.NestedShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.NullableRawVariantShapeUnion
+import com.kroegerama.kmp.gen.generated31.models.ObjectOrArray
+import com.kroegerama.kmp.gen.generated31.models.ObjectOrArrayOrNull
+import com.kroegerama.kmp.gen.generated31.models.ObjectOrArrayOrRefNull
 import com.kroegerama.kmp.gen.generated31.models.OverlappingPrimitiveVariant
 import com.kroegerama.kmp.gen.generated31.models.OverlappingRawVariant
 import com.kroegerama.kmp.gen.generated31.models.OverlappingRawVariantItem
@@ -78,24 +81,32 @@ class ShapeUnionRoundTripTest {
     }
 
     @Test
-    fun rawVariantCoversItsShapes() {
-        val named = buildJsonObject { put("name", "n") }
-        val names = JsonArray(listOf(JsonPrimitive("a")))
+    fun anyOfShapeUnionVariantCoversItsShapes() {
         roundTrip<RawVariantShapeUnion>(RawVariantShapeUnion.OneOf0("plain"), expectedJson = "\"plain\"")
-        roundTrip<RawVariantShapeUnion>(RawVariantShapeUnion.OneOf1(named), expectedJson = """{"name":"n"}""")
-        roundTrip<RawVariantShapeUnion>(RawVariantShapeUnion.OneOf1(names), expectedJson = """["a"]""")
+        roundTrip<RawVariantShapeUnion>(
+            RawVariantShapeUnion.OneOf1(ObjectOrArray.OneOf1(ObjectOrArray.OneOf1.Value(name = "n"))),
+            expectedJson = """{"name":"n"}"""
+        )
+        roundTrip<RawVariantShapeUnion>(RawVariantShapeUnion.OneOf1(ObjectOrArray.OneOf0(listOf("a"))), expectedJson = """["a"]""")
         roundTrip<NullableRawVariantShapeUnion>(NullableRawVariantShapeUnion.OneOf0("plain"), expectedJson = "\"plain\"")
-        roundTrip<NullableRawVariantShapeUnion>(NullableRawVariantShapeUnion.OneOf1(named), expectedJson = """{"name":"n"}""")
-        roundTrip<NullableRawVariantShapeUnion>(NullableRawVariantShapeUnion.OneOf1(names), expectedJson = """["a"]""")
+        roundTrip<NullableRawVariantShapeUnion>(
+            NullableRawVariantShapeUnion.OneOf1(ObjectOrArrayOrNull.OneOf1(ObjectOrArrayOrNull.OneOf1.Value(name = "n"))),
+            expectedJson = """{"name":"n"}"""
+        )
+        roundTrip<NullableRawVariantShapeUnion>(
+            NullableRawVariantShapeUnion.OneOf1(ObjectOrArrayOrNull.OneOf0(listOf("a"))),
+            expectedJson = """["a"]"""
+        )
     }
 
     @Test
     fun referencedNullIsNoShape() {
-        val named = buildJsonObject { put("name", "n") }
-        val names = JsonArray(listOf(JsonPrimitive("a")))
         roundTrip<RefNullVariantShapeUnion>(RefNullVariantShapeUnion.OneOf0("plain"), expectedJson = "\"plain\"")
-        roundTrip<RefNullVariantShapeUnion>(RefNullVariantShapeUnion.OneOf1(named), expectedJson = """{"name":"n"}""")
-        roundTrip<RefNullVariantShapeUnion>(RefNullVariantShapeUnion.OneOf1(names), expectedJson = """["a"]""")
+        roundTrip<RefNullVariantShapeUnion>(
+            RefNullVariantShapeUnion.OneOf1(ObjectOrArrayOrRefNull.OneOf1(ObjectOrArrayOrRefNull.OneOf1.Value(name = "n"))),
+            expectedJson = """{"name":"n"}"""
+        )
+        roundTrip<RefNullVariantShapeUnion>(RefNullVariantShapeUnion.OneOf1(ObjectOrArrayOrRefNull.OneOf0(listOf("a"))), expectedJson = """["a"]""")
     }
 
     @Test

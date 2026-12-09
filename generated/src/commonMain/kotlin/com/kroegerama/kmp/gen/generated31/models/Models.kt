@@ -895,9 +895,12 @@ public enum class LegacyModelIds {
 }
 
 /**
- * anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, or raw JSON
+ * anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
  *
  * @param severalTypes a variant that allows several types -> raw JSON
+ * @param booleanOrObject a boolean next to an object -> shape union
+ * @param arrayStringOrObject an array, a string and an object -> shape union with a variant per shape
+ * @param primitivesOrObject two primitives next to an object share a shape -> raw JSON
  * @param stringOrRefEnum string next to a referenced string enum -> String
  * @param refEnums only referenced string enums -> String
  */
@@ -924,13 +927,28 @@ public data class NonObjectAnyOf(
   @SerialName("anyValue")
   public val anyValue: JsonElement? = null,
   @SerialName("objectOrArray")
-  public val objectOrArray: JsonElement? = null,
+  public val objectOrArray: ObjectOrArray? = null,
   @SerialName("objectWithPropertiesOrArray")
-  public val objectWithPropertiesOrArray: JsonElement? = null,
+  public val objectWithPropertiesOrArray: ObjectWithPropertiesOrArray? = null,
   @SerialName("objectWithPropertiesOrString")
-  public val objectWithPropertiesOrString: JsonElement? = null,
+  public val objectWithPropertiesOrString: ObjectWithPropertiesOrString? = null,
   @SerialName("objectWithPropertiesOrRefArray")
-  public val objectWithPropertiesOrRefArray: JsonElement? = null,
+  public val objectWithPropertiesOrRefArray: ObjectWithPropertiesOrRefArray? = null,
+  /**
+   * a boolean next to an object -> shape union
+   */
+  @SerialName("booleanOrObject")
+  public val booleanOrObject: BooleanOrObject? = null,
+  /**
+   * an array, a string and an object -> shape union with a variant per shape
+   */
+  @SerialName("arrayStringOrObject")
+  public val arrayStringOrObject: ArrayStringOrObject? = null,
+  /**
+   * two primitives next to an object share a shape -> raw JSON
+   */
+  @SerialName("primitivesOrObject")
+  public val primitivesOrObject: JsonElement? = null,
   /**
    * string next to a referenced string enum -> String
    */
@@ -941,7 +959,175 @@ public data class NonObjectAnyOf(
    */
   @SerialName("refEnums")
   public val refEnums: String? = null,
-)
+) {
+  @Serializable(with = ObjectOrArray.Serializer::class)
+  @Immutable
+  public sealed interface ObjectOrArray {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: JsonElement,
+    ) : ObjectOrArray
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: List<JsonElement>,
+    ) : ObjectOrArray
+
+    public object Serializer : ShapeUnionSerializer<ObjectOrArray>(serialName = "NonObjectAnyOf.ObjectOrArray", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
+
+  @Serializable(with = ObjectWithPropertiesOrArray.Serializer::class)
+  @Immutable
+  public sealed interface ObjectWithPropertiesOrArray {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: List<String>,
+    ) : ObjectWithPropertiesOrArray
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ObjectWithPropertiesOrArray {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrArray>(serialName = "NonObjectAnyOf.ObjectWithPropertiesOrArray", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  @Serializable(with = ObjectWithPropertiesOrString.Serializer::class)
+  @Immutable
+  public sealed interface ObjectWithPropertiesOrString {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: String,
+    ) : ObjectWithPropertiesOrString
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ObjectWithPropertiesOrString {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrString>(serialName = "NonObjectAnyOf.ObjectWithPropertiesOrString", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  @Serializable(with = ObjectWithPropertiesOrRefArray.Serializer::class)
+  @Immutable
+  public sealed interface ObjectWithPropertiesOrRefArray {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Names,
+    ) : ObjectWithPropertiesOrRefArray
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ObjectWithPropertiesOrRefArray {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrRefArray>(serialName = "NonObjectAnyOf.ObjectWithPropertiesOrRefArray", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  /**
+   * a boolean next to an object -> shape union
+   */
+  @Serializable(with = BooleanOrObject.Serializer::class)
+  @Immutable
+  public sealed interface BooleanOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Boolean,
+    ) : BooleanOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : BooleanOrObject {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<BooleanOrObject>(serialName = "NonObjectAnyOf.BooleanOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  /**
+   * an array, a string and an object -> shape union with a variant per shape
+   */
+  @Serializable(with = ArrayStringOrObject.Serializer::class)
+  @Immutable
+  public sealed interface ArrayStringOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: List<String>,
+    ) : ArrayStringOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: String,
+    ) : ArrayStringOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf2(
+      public val `value`: Value,
+    ) : ArrayStringOrObject {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ArrayStringOrObject>(serialName = "NonObjectAnyOf.ArrayStringOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
+}
 
 /**
  * map declared next to an anyOf -> class with a bucket
@@ -1254,7 +1440,67 @@ public sealed interface NestedShapeUnion {
 }
 
 /**
- * shape-based oneOf with a raw JSON variant -> that variant covers both the object and the array shape
+ * anyOf of an array and an object -> shape union
+ */
+@Serializable(with = ObjectOrArray.Serializer::class)
+@Immutable
+public sealed interface ObjectOrArray {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: List<String>,
+  ) : ObjectOrArray
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: Value,
+  ) : ObjectOrArray {
+    @Serializable
+    @Immutable
+    public data class Value(
+      @SerialName("name")
+      public val name: String? = null,
+    )
+  }
+
+  public object Serializer : ShapeUnionSerializer<ObjectOrArray>(serialName = "ObjectOrArray", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+}
+
+/**
+ * anyOf of an array, an object and null -> shape union, null does not count as a shape
+ */
+@Serializable(with = ObjectOrArrayOrNull.Serializer::class)
+@Immutable
+public sealed interface ObjectOrArrayOrNull {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: List<String>,
+  ) : ObjectOrArrayOrNull
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: Value,
+  ) : ObjectOrArrayOrNull {
+    @Serializable
+    @Immutable
+    public data class Value(
+      @SerialName("name")
+      public val name: String? = null,
+    )
+  }
+
+  public object Serializer : ShapeUnionSerializer<ObjectOrArrayOrNull>(serialName = "ObjectOrArrayOrNull", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+}
+
+/**
+ * shape-based oneOf with a shape union variant from an anyOf -> that variant covers both the object and the array shape
  */
 @Serializable(with = RawVariantShapeUnion.Serializer::class)
 @Immutable
@@ -1277,7 +1523,7 @@ public sealed interface RawVariantShapeUnion {
 }
 
 /**
- * shape-based oneOf with a nullable raw JSON variant -> null does not count as a shape
+ * shape-based oneOf with a nullable anyOf shape union variant -> null does not count as a shape
  */
 @Serializable(with = NullableRawVariantShapeUnion.Serializer::class)
 @Immutable
@@ -1297,6 +1543,36 @@ public sealed interface NullableRawVariantShapeUnion {
   ) : NullableRawVariantShapeUnion
 
   public object Serializer : ShapeUnionSerializer<NullableRawVariantShapeUnion>(serialName = "NullableRawVariantShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+}
+
+/**
+ * anyOf of an array, an object, a referenced null type and an enum with only null -> shape union, null does not count as a shape
+ */
+@Serializable(with = ObjectOrArrayOrRefNull.Serializer::class)
+@Immutable
+public sealed interface ObjectOrArrayOrRefNull {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: List<String>,
+  ) : ObjectOrArrayOrRefNull
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: Value,
+  ) : ObjectOrArrayOrRefNull {
+    @Serializable
+    @Immutable
+    public data class Value(
+      @SerialName("name")
+      public val name: String? = null,
+    )
+  }
+
+  public object Serializer : ShapeUnionSerializer<ObjectOrArrayOrRefNull>(serialName = "ObjectOrArrayOrRefNull", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1464,8 +1740,28 @@ public data class SeveralTypes(
   @SerialName("nullableString")
   public val nullableString: String? = null,
   @SerialName("modelOrSeveralTypes")
-  public val modelOrSeveralTypes: JsonElement? = null,
-)
+  public val modelOrSeveralTypes: ModelOrSeveralTypes? = null,
+) {
+  @Serializable(with = ModelOrSeveralTypes.Serializer::class)
+  @Immutable
+  public sealed interface ModelOrSeveralTypes {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Photo,
+    ) : ModelOrSeveralTypes
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: JsonElement,
+    ) : ModelOrSeveralTypes
+
+    public object Serializer : ShapeUnionSerializer<ModelOrSeveralTypes>(serialName = "SeveralTypes.ModelOrSeveralTypes", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
+}
 
 /**
  * oneOf without a discriminator whose inline objects have a constant type -> sealed interface that uses the constants
@@ -2757,24 +3053,9 @@ public typealias RecursiveMapAnyOf = JsonElement
 public typealias UntypedArray = List<JsonElement>
 
 /**
- * anyOf of an array and an object -> raw JSON typealias
- */
-public typealias ObjectOrArray = JsonElement
-
-/**
- * anyOf of an array, an object and null -> nullable raw JSON typealias
- */
-public typealias ObjectOrArrayOrNull = JsonElement?
-
-/**
  * type null -> raw JSON typealias
  */
 public typealias NullType = JsonElement?
-
-/**
- * anyOf of an array, an object, a referenced null type and an enum with only null -> nullable raw JSON typealias
- */
-public typealias ObjectOrArrayOrRefNull = JsonElement?
 
 /**
  * object without properties -> raw JSON typealias

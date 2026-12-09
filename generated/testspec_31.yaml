@@ -1821,7 +1821,7 @@ components:
       enum: [ old1 ]
     NonObjectAnyOf:
       type: object
-      description: anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, or raw JSON
+      description: anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
       properties:
         sameType:
           anyOf:
@@ -1894,6 +1894,34 @@ components:
               properties:
                 name:
                   type: string
+        booleanOrObject:
+          anyOf:
+            - type: boolean
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: a boolean next to an object -> shape union
+        arrayStringOrObject:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: string
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: an array, a string and an object -> shape union with a variant per shape
+        primitivesOrObject:
+          anyOf:
+            - type: string
+            - type: boolean
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: two primitives next to an object share a shape -> raw JSON
         stringOrRefEnum:
           anyOf:
             - type: string
@@ -2160,7 +2188,7 @@ components:
           properties:
             name:
               type: string
-      description: anyOf of an array and an object -> raw JSON typealias
+      description: anyOf of an array and an object -> shape union
     ObjectOrArrayOrNull:
       anyOf:
         - type: array
@@ -2171,17 +2199,17 @@ components:
             name:
               type: string
         - type: 'null'
-      description: anyOf of an array, an object and null -> nullable raw JSON typealias
+      description: anyOf of an array, an object and null -> shape union, null does not count as a shape
     RawVariantShapeUnion:
       oneOf:
         - type: string
         - $ref: '#/components/schemas/ObjectOrArray'
-      description: shape-based oneOf with a raw JSON variant -> that variant covers both the object and the array shape
+      description: shape-based oneOf with a shape union variant from an anyOf -> that variant covers both the object and the array shape
     NullableRawVariantShapeUnion:
       oneOf:
         - type: string
         - $ref: '#/components/schemas/ObjectOrArrayOrNull'
-      description: shape-based oneOf with a nullable raw JSON variant -> null does not count as a shape
+      description: shape-based oneOf with a nullable anyOf shape union variant -> null does not count as a shape
     NullType:
       type: 'null'
       description: type null -> raw JSON typealias
@@ -2197,7 +2225,7 @@ components:
         - $ref: '#/components/schemas/NullType'
         - type: [ string, 'null' ]
           enum: [ null ]
-      description: anyOf of an array, an object, a referenced null type and an enum with only null -> nullable raw JSON typealias
+      description: anyOf of an array, an object, a referenced null type and an enum with only null -> shape union, null does not count as a shape
     RefNullVariantShapeUnion:
       oneOf:
         - type: string
