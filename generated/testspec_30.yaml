@@ -1176,6 +1176,13 @@ components:
     LegacyModelIds:
       type: string
       enum: [ old1 ]
+    StringOrStringArray:
+      anyOf:
+        - type: string
+        - type: array
+          items:
+            type: string
+      description: anyOf of a string and an array of strings -> shape union
     NonObjectAnyOf:
       type: object
       description: anyOf with an array or primitive variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
@@ -1249,6 +1256,20 @@ components:
                 name:
                   type: string
           description: two primitives next to an object share a shape -> raw JSON
+        nestedShapeUnionOrObject:
+          anyOf:
+            - anyOf:
+                - type: string
+                - type: array
+                  items:
+                    type: string
+            - type: object
+          description: a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+        refShapeUnionOrObject:
+          anyOf:
+            - $ref: '#/components/schemas/StringOrStringArray'
+            - type: object
+          description: a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
         stringOrRefEnum:
           anyOf:
             - type: string

@@ -1819,6 +1819,13 @@ components:
     LegacyModelIds:
       type: string
       enum: [ old1 ]
+    StringOrStringArray:
+      anyOf:
+        - type: string
+        - type: array
+          items:
+            type: string
+      description: anyOf of a string and an array of strings -> shape union
     NonObjectAnyOf:
       type: object
       description: anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
@@ -1922,6 +1929,20 @@ components:
                 name:
                   type: string
           description: two primitives next to an object share a shape -> raw JSON
+        nestedShapeUnionOrObject:
+          anyOf:
+            - anyOf:
+                - type: string
+                - type: array
+                  items:
+                    type: string
+            - type: object
+          description: a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+        refShapeUnionOrObject:
+          anyOf:
+            - $ref: '#/components/schemas/StringOrStringArray'
+            - type: object
+          description: a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
         stringOrRefEnum:
           anyOf:
             - type: string
@@ -2210,6 +2231,25 @@ components:
         - type: string
         - $ref: '#/components/schemas/ObjectOrArrayOrNull'
       description: shape-based oneOf with a nullable anyOf shape union variant -> null does not count as a shape
+    ObjectsOrArray:
+      anyOf:
+        - type: array
+          items:
+            type: string
+        - type: object
+          properties:
+            a:
+              type: string
+        - type: object
+          properties:
+            b:
+              type: string
+      description: anyOf of an array and two objects that share a shape -> raw JSON typealias
+    ObjectsOrArrayShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ObjectsOrArray'
+      description: shape-based oneOf with a raw JSON variant that covers the object and the array shape -> that variant wraps raw JSON
     NullType:
       type: 'null'
       description: type null -> raw JSON typealias
@@ -2259,7 +2299,7 @@ components:
       oneOf:
         - $ref: '#/components/schemas/OverlappingRawVariantItem'
         - $ref: '#/components/schemas/ObjectOrArray'
-      description: oneOf with a raw JSON variant that shares a shape with another variant -> raw JSON typealias
+      description: oneOf of an object and an anyOf shape union that also covers the object shape -> raw JSON typealias
     OverlappingRawVariantItem:
       type: object
       properties:

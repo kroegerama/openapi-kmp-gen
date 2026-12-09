@@ -1,8 +1,11 @@
 package com.kroegerama.kmp.gen.generated30
 
 import com.kroegerama.kmp.gen.generated30.models.NonObjectAnyOf
+import com.kroegerama.kmp.gen.generated30.models.NonObjectAnyOf.NestedShapeUnionOrObject
+import com.kroegerama.kmp.gen.generated30.models.NonObjectAnyOf.RefShapeUnionOrObject
 import com.kroegerama.kmp.gen.generated30.models.RecursiveArrayA
 import com.kroegerama.kmp.gen.generated30.models.RecursiveMapA
+import com.kroegerama.kmp.gen.generated30.models.StringOrStringArray
 import com.kroegerama.openapi.kmp.gen.companion.ApiJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -110,5 +113,27 @@ class NonObjectAnyOfDecodingTest {
     fun variantsSharingAShapeKeepTheRawValue() {
         assertEquals(JsonPrimitive(true), json.decodeFromString<NonObjectAnyOf>("""{"primitivesOrObject":true}""").primitivesOrObject)
         assertEquals(buildJsonObject { put("name", "n") }, json.decodeFromString<NonObjectAnyOf>("""{"primitivesOrObject":{"name":"n"}}""").primitivesOrObject)
+    }
+
+    @Test
+    fun shapeUnionNextToFreeFormObjectWrapsTheInnerUnion() {
+        fun assertRoundTrip(element: String, nested: NestedShapeUnionOrObject, ref: RefShapeUnionOrObject) {
+            val encoded = """{"nestedShapeUnionOrObject":$element,"refShapeUnionOrObject":$element}"""
+            val decoded = json.decodeFromString<NonObjectAnyOf>(encoded)
+            assertEquals(NonObjectAnyOf(nestedShapeUnionOrObject = nested, refShapeUnionOrObject = ref), decoded)
+            assertEquals(json.parseToJsonElement(encoded), json.parseToJsonElement(json.encodeToString(decoded)))
+        }
+        assertRoundTrip(
+            "\"abc\"",
+            NestedShapeUnionOrObject.OneOf0(NestedShapeUnionOrObject.OneOf0.Value.OneOf0("abc")),
+            RefShapeUnionOrObject.OneOf0(StringOrStringArray.OneOf0("abc"))
+        )
+        assertRoundTrip(
+            """["a"]""",
+            NestedShapeUnionOrObject.OneOf0(NestedShapeUnionOrObject.OneOf0.Value.OneOf1(listOf("a"))),
+            RefShapeUnionOrObject.OneOf0(StringOrStringArray.OneOf1(listOf("a")))
+        )
+        val empty = buildJsonObject {}
+        assertRoundTrip("{}", NestedShapeUnionOrObject.OneOf1(empty), RefShapeUnionOrObject.OneOf1(empty))
     }
 }

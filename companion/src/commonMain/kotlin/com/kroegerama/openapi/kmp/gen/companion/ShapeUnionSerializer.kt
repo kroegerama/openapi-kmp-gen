@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.reflect.KClass
 
 /**
- * Serializer for a `oneOf` without a discriminator whose variants differ by JSON shape, such as an
+ * Serializer for a `oneOf` or `anyOf` without a discriminator whose variants differ by JSON shape, such as an
  * object or an array of that object. Decoding picks the variant by the shape of the JSON element;
  * encoding delegates to the serializer of the value's variant.
  */

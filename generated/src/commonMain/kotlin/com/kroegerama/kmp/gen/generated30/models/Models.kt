@@ -471,11 +471,36 @@ public enum class LegacyModelIds {
 }
 
 /**
+ * anyOf of a string and an array of strings -> shape union
+ */
+@Serializable(with = StringOrStringArray.Serializer::class)
+@Immutable
+public sealed interface StringOrStringArray {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : StringOrStringArray
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<String>,
+  ) : StringOrStringArray
+
+  public object Serializer : ShapeUnionSerializer<StringOrStringArray>(serialName = "StringOrStringArray", arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+}
+
+/**
  * anyOf with an array or primitive variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
  *
  * @param booleanOrObject a boolean next to an object -> shape union
  * @param arrayStringOrObject an array, a string and an object -> shape union with a variant per shape
  * @param primitivesOrObject two primitives next to an object share a shape -> raw JSON
+ * @param nestedShapeUnionOrObject a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+ * @param refShapeUnionOrObject a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
  * @param stringOrRefEnum string next to a referenced string enum -> String
  * @param refEnums only referenced string enums -> String
  */
@@ -511,6 +536,16 @@ public data class NonObjectAnyOf(
    */
   @SerialName("primitivesOrObject")
   public val primitivesOrObject: JsonElement? = null,
+  /**
+   * a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+   */
+  @SerialName("nestedShapeUnionOrObject")
+  public val nestedShapeUnionOrObject: NestedShapeUnionOrObject? = null,
+  /**
+   * a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
+   */
+  @SerialName("refShapeUnionOrObject")
+  public val refShapeUnionOrObject: RefShapeUnionOrObject? = null,
   /**
    * string next to a referenced string enum -> String
    */
@@ -668,6 +703,72 @@ public data class NonObjectAnyOf(
     }
 
     public object Serializer : ShapeUnionSerializer<ArrayStringOrObject>(serialName = "NonObjectAnyOf.ArrayStringOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
+
+  /**
+   * a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+   */
+  @Serializable(with = NestedShapeUnionOrObject.Serializer::class)
+  @Immutable
+  public sealed interface NestedShapeUnionOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Value,
+    ) : NestedShapeUnionOrObject {
+      @Serializable(with = Value.Serializer::class)
+      @Immutable
+      public sealed interface Value {
+        @Serializable
+        @JvmInline
+        @Immutable
+        public value class OneOf0(
+          public val `value`: String,
+        ) : Value
+
+        @Serializable
+        @JvmInline
+        @Immutable
+        public value class OneOf1(
+          public val `value`: List<String>,
+        ) : Value
+
+        public object Serializer : ShapeUnionSerializer<Value>(serialName = "NonObjectAnyOf.NestedShapeUnionOrObject.OneOf0.Value", arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+      }
+    }
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: JsonElement,
+    ) : NestedShapeUnionOrObject
+
+    public object Serializer : ShapeUnionSerializer<NestedShapeUnionOrObject>(serialName = "NonObjectAnyOf.NestedShapeUnionOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  /**
+   * a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
+   */
+  @Serializable(with = RefShapeUnionOrObject.Serializer::class)
+  @Immutable
+  public sealed interface RefShapeUnionOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: StringOrStringArray,
+    ) : RefShapeUnionOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: JsonElement,
+    ) : RefShapeUnionOrObject
+
+    public object Serializer : ShapeUnionSerializer<RefShapeUnionOrObject>(serialName = "NonObjectAnyOf.RefShapeUnionOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
   }
 }
 

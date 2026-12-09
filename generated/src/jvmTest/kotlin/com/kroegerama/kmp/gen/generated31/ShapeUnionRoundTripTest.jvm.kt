@@ -8,6 +8,7 @@ import com.kroegerama.kmp.gen.generated31.models.NullableRawVariantShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.ObjectOrArray
 import com.kroegerama.kmp.gen.generated31.models.ObjectOrArrayOrNull
 import com.kroegerama.kmp.gen.generated31.models.ObjectOrArrayOrRefNull
+import com.kroegerama.kmp.gen.generated31.models.ObjectsOrArrayShapeUnion
 import com.kroegerama.kmp.gen.generated31.models.OverlappingPrimitiveVariant
 import com.kroegerama.kmp.gen.generated31.models.OverlappingRawVariant
 import com.kroegerama.kmp.gen.generated31.models.OverlappingRawVariantItem
@@ -97,6 +98,15 @@ class ShapeUnionRoundTripTest {
             NullableRawVariantShapeUnion.OneOf1(ObjectOrArrayOrNull.OneOf0(listOf("a"))),
             expectedJson = """["a"]"""
         )
+    }
+
+    @Test
+    fun rawVariantCoversTheObjectAndTheArrayShape() {
+        val obj = buildJsonObject { put("a", "x") }
+        val array = JsonArray(listOf(JsonPrimitive("a")))
+        roundTrip<ObjectsOrArrayShapeUnion>(ObjectsOrArrayShapeUnion.OneOf0("plain"), expectedJson = "\"plain\"")
+        roundTrip<ObjectsOrArrayShapeUnion>(ObjectsOrArrayShapeUnion.OneOf1(obj), expectedJson = """{"a":"x"}""")
+        roundTrip<ObjectsOrArrayShapeUnion>(ObjectsOrArrayShapeUnion.OneOf1(array), expectedJson = """["a"]""")
     }
 
     @Test

@@ -172,7 +172,7 @@ sealed interface SpecSchema {
         val children: List<NamedSpecSchema>
     ) : NamedSpecSchema
 
-    /** A `oneOf` without a discriminator whose variants differ by JSON shape; each variant wraps its type. */
+    /** A `oneOf` or `anyOf` without a discriminator whose variants differ by JSON shape; each variant wraps its type. */
     data class ShapeUnion(
         override val typeNames: List<String>,
         override val deprecated: Boolean,

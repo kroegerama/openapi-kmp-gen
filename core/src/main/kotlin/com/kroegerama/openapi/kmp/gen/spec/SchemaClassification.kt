@@ -130,7 +130,7 @@ private fun Schema<*>.anyOfType(spec: ClassifiedSpec, path: ClassifiedSpec.Path)
     val isObject = SpecSchemaType.Array !in types &&
             types.none { it.isPrimitiveOrEnum() } &&
             variants.none { it.hasSeveralTypes() } &&
-            (hasAdditionalProperties() || variants.zip(types).any { (variant, type) -> variant.declaresProperties(type) })
+            (hasAdditionalProperties() || variants.zip(types).any { (variant, type) -> variant.declaresProperties(type, spec, path + this) })
     if (isObject) return SpecSchemaType.Object
     // a value can only match one variant when the shapes differ, so the anyOf acts as a oneOf; a file can't be a JSON value
     val isShapeUnion = variants.none { it.isFile(spec) } && shapeVariants(spec, path) != null
@@ -204,8 +204,10 @@ private fun Schema<*>.mergeCollections(spec: ClassifiedSpec, path: ClassifiedSpe
 }
 
 // A variant with only `required` constrains the merged object; an empty schema `{}` allows any value.
-private fun Schema<*>.declaresProperties(specType: SpecSchemaType): Boolean = when (specType) {
-    SpecSchemaType.Object, SpecSchemaType.Sealed, SpecSchemaType.Ref -> true
+// A union told apart by JSON shape is a value class wrapper without properties.
+private fun Schema<*>.declaresProperties(specType: SpecSchemaType, spec: ClassifiedSpec, path: ClassifiedSpec.Path): Boolean = when (specType) {
+    SpecSchemaType.Object, SpecSchemaType.Ref -> true
+    SpecSchemaType.Sealed -> shapeVariants(spec, path) == null
     SpecSchemaType.Raw -> type == null && types.isNullOrEmpty() && !required.isNullOrEmpty()
     else -> false
 }
@@ -274,7 +276,8 @@ private fun Schema<*>.unionVariants(spec: ClassifiedSpec): List<Schema<*>> =
  *
  * @param spec the spec that contains the referenced schemas
  * @param path the schemas that are already being classified
- * @return the variants, or `null` when a shape is unknown or covered by two variants, or when all variants are objects
+ * @return the variants, or `null` with a discriminator, for a schema that is neither a `oneOf` nor an `anyOf` with two or more non-`null` variants,
+ * when a shape is unknown or covered by two variants, or when all variants are objects
  */
 internal fun Schema<*>.shapeVariants(
     spec: ClassifiedSpec,
