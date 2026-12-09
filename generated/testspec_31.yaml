@@ -383,6 +383,8 @@ paths:
                 files:
                   type: array
                   items: { }
+                filesWithoutItems:
+                  type: array
                 wildcard:
                   contentMediaType: 'image/*'
                 notes:
@@ -456,6 +458,64 @@ paths:
       responses:
         204:
           description: non-default content type on a value part -> MultiPartFormDataContent parameter
+  /multipartUnion:
+    post:
+      operationId: multipartUnion
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [ value, image ]
+              properties:
+                value:
+                  anyOf:
+                    - type: string
+                    - type: integer
+                image:
+                  anyOf:
+                    - type: string
+                      format: binary
+                    - type: array
+                      items:
+                        type: string
+                        format: binary
+      responses:
+        204:
+          description: anyOf with a binary variant -> file part, other anyOf -> value part
+  /multipartRawOneOf:
+    post:
+      operationId: multipartRawOneOf
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [ value ]
+              properties:
+                value:
+                  oneOf:
+                    - type: boolean
+                    - anyOf:
+                        - type: string
+                        - type: integer
+      responses:
+        204:
+          description: oneOf that is raw JSON and has no binary variant -> value part
+  /multipartConflict:
+    post:
+      operationId: multipartConflict
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MultipartConflict'
+      responses:
+        204:
+          description: conflicting types with a binary variant -> file part, other conflicting types -> value part
   /methodBodies:
     put:
       operationId: methodBodiesPut
@@ -612,6 +672,151 @@ paths:
                 items:
                   type: string
                   format: date-time
+  /inlineItems:
+    get:
+      operationId: inlineItems
+      parameters:
+        - in: query
+          name: states
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [ in-stock, soldOut ]
+        - in: query
+          name: joinedStates
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [ in-stock, soldOut ]
+      responses:
+        200:
+          description: array of inline objects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [ name ]
+                  properties:
+                    name:
+                      type: string
+    post:
+      operationId: inlineMapBody
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+                properties:
+                  count:
+                    type: integer
+      responses:
+        204:
+          description: map of inline objects as the body
+  /inlineAnyOfItems:
+    get:
+      operationId: inlineAnyOfItems
+      responses:
+        200:
+          description: anyOf of two equal arrays of inline objects
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                  - type: array
+                    maxItems: 3
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+  /inlineNestedItems:
+    get:
+      operationId: inlineNestedItems
+      responses:
+        200:
+          description: nullable inline objects in nested arrays
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  items:
+                    type: [ object, 'null' ]
+                    properties:
+                      name:
+                        type: string
+  /sharedInline:
+    get:
+      operationId: sharedInlineGet
+      parameters:
+        - $ref: '#/components/parameters/SharedStates'
+      responses:
+        200:
+          $ref: '#/components/responses/SharedInlineResult'
+    post:
+      operationId: sharedInlinePost
+      requestBody:
+        $ref: '#/components/requestBodies/SharedInlineBody'
+      responses:
+        200:
+          $ref: '#/components/responses/SharedInlineResult'
+  /sharedInlineList:
+    get:
+      operationId: sharedInlineList
+      responses:
+        200:
+          $ref: '#/components/responses/SharedInlineList'
+  /sharedInlineConflict:
+    get:
+      operationId: sharedInlineConflict
+      responses:
+        200:
+          $ref: '#/components/responses/SharedBodyModel'
+  /sharedInlineSpelling:
+    get:
+      operationId: sharedInlineSpelling
+      responses:
+        200:
+          $ref: '#/components/responses/not_found'
+        404:
+          description: the schema with the same Kotlin name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFound'
+  /sharedInlineRows:
+    get:
+      operationId: sharedInlineRows
+      responses:
+        200:
+          $ref: '#/components/responses/SharedRows'
+  /sharedInlineListItems:
+    get:
+      operationId: sharedInlineListItems
+      responses:
+        200:
+          $ref: '#/components/responses/SharedInlineListItems'
+  /sharedInlineGroups:
+    get:
+      operationId: sharedInlineGroups
+      responses:
+        200:
+          $ref: '#/components/responses/SharedGroupsItems'
 components:
   securitySchemes:
     TokenAuth:
@@ -647,6 +852,14 @@ components:
       in: query
       schema:
         $ref: '#/components/schemas/DateTime'
+    SharedStates:
+      name: states
+      in: query
+      schema:
+        type: array
+        items:
+          type: string
+          enum: [ in-stock, soldOut ]
   requestBodies:
     TestRequestBody:
       required: true
@@ -662,6 +875,16 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/SharedBodyModel'
+    SharedInlineBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ count ]
+            properties:
+              count:
+                type: integer
   responses:
     TestResponse:
       description: OK
@@ -669,7 +892,98 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Photo'
+    SharedInlineResult:
+      description: inline object used by two operations
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ message ]
+            properties:
+              message:
+                type: string
+    SharedInlineList:
+      description: array of inline objects
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [ title ]
+              properties:
+                title:
+                  type: string
+    SharedBodyModel:
+      description: the name is already used by a different schema
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ code ]
+            properties:
+              code:
+                type: integer
+    not_found:
+      description: the Kotlin name is already used by a different schema
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ reason ]
+            properties:
+              reason:
+                type: string
+    SharedRows:
+      description: the name of the item class is already used by a different schema
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              type: object
+              required: [ row ]
+              properties:
+                row:
+                  type: integer
+    SharedInlineListItems:
+      description: the name is already used by the item class of SharedInlineList
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ total ]
+            properties:
+              total:
+                type: integer
+    SharedGroupsItems:
+      description: the name is already used by the item class of the schema SharedGroups
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ size ]
+            properties:
+              size:
+                type: integer
   schemas:
+    NotFound:
+      type: object
+      properties:
+        id:
+          type: string
+    SharedRowsItems:
+      type: object
+      properties:
+        id:
+          type: string
+    SharedGroups:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
     DateTime:
       type: string
       format: date-time
@@ -770,6 +1084,37 @@ components:
             value:
               type: string
       description: named oneOf with null type and inline object -> class, nullable at reference sites
+    NullEnum:
+      enum: [ null ]
+      description: enum with only null -> enum class without constants, nullable at reference sites
+    NullEnumEntries:
+      type: object
+      required: [ nullEnum, modelOrNullEnum, enumOrNullEnum, stringOrModelOrNullEnum, enumWithNull, enumItems ]
+      properties:
+        nullEnum:
+          $ref: '#/components/schemas/NullEnum'
+        modelOrNullEnum:
+          oneOf:
+            - $ref: '#/components/schemas/Photo'
+            - $ref: '#/components/schemas/NullEnum'
+        enumOrNullEnum:
+          oneOf:
+            - $ref: '#/components/schemas/SealedClassType'
+            - $ref: '#/components/schemas/NullEnum'
+        stringOrModelOrNullEnum:
+          oneOf:
+            - type: string
+            - $ref: '#/components/schemas/Photo'
+            - $ref: '#/components/schemas/NullEnum'
+        enumWithNull:
+          type: string
+          enum: [ a, null ]
+        enumItems:
+          type: array
+          items:
+            type: string
+            enum: [ a, null ]
+      description: required properties and items with a null enum entry or a null-only oneOf variant -> nullable
     NullableRefTypealias:
       $ref: '#/components/schemas/NullableInlineObject'
       description: ref to intrinsically nullable named schema -> nullable typealias
@@ -801,6 +1146,985 @@ components:
             combinedExtraAttr:
               type: string
       description: anyOf without null type -> object with merged properties
+    AnyOfSharedRequired:
+      anyOf:
+        - type: object
+          required: [ id, a ]
+          properties:
+            id:
+              type: string
+            a:
+              type: string
+        - type: object
+          required: [ id ]
+          properties:
+            id:
+              type: string
+            b:
+              type: string
+      description: anyOf merge -> a property every variant requires stays non-null
+    AnyOfConflictingProperty:
+      anyOf:
+        - type: object
+          required: [ value ]
+          properties:
+            value:
+              type: boolean
+            name:
+              type: string
+              description: name of the boolean filter
+            kind:
+              anyOf:
+                - type: string
+                  const: on
+                - type: string
+                  const: off
+            multipleTypes:
+              type: [ string, array ]
+              items:
+                type: string
+        - type: object
+          required: [ value ]
+          properties:
+            value:
+              type: array
+              items:
+                type: string
+            name:
+              type: string
+              description: name of the list filter
+            kind:
+              type: string
+              const: any of
+            multipleTypes:
+              type: string
+              enum: [ a ]
+      description: anyOf merge -> a property typed differently by the variants is raw JSON, one documented or constrained differently keeps its type
+    AnyOfNestedConflicts:
+      anyOf:
+        - type: object
+          properties:
+            arrayItems:
+              type: array
+              items:
+                type: string
+            nullableItems:
+              type: array
+              items:
+                type: [ string, 'null' ]
+            mapValues:
+              type: object
+              additionalProperties:
+                type: string
+            objectProperty:
+              type: object
+              properties:
+                x:
+                  type: string
+            objectRequired:
+              type: object
+              properties:
+                x:
+                  type: string
+            union:
+              oneOf:
+                - $ref: '#/components/schemas/NullableUnionChildA'
+                - $ref: '#/components/schemas/NullableUnionChildB'
+        - type: object
+          properties:
+            arrayItems:
+              type: array
+              items:
+                type: integer
+            nullableItems:
+              type: array
+              items:
+                type: string
+            mapValues:
+              type: object
+              additionalProperties:
+                type: integer
+            objectProperty:
+              type: object
+              properties:
+                x:
+                  type: integer
+            objectRequired:
+              type: object
+              required: [ x ]
+              properties:
+                x:
+                  type: string
+            union:
+              oneOf:
+                - $ref: '#/components/schemas/NullableUnionChildA'
+                - $ref: '#/components/schemas/DeprecatedUnionChildA'
+      description: anyOf merge -> properties whose nested types, required names or union members differ are raw JSON
+    AnyOfConflictingUnions:
+      anyOf:
+        - type: object
+          properties:
+            union:
+              oneOf:
+                - $ref: '#/components/schemas/ConflictingUnionA'
+                - $ref: '#/components/schemas/ConflictingUnionB'
+        - type: object
+          properties:
+            union:
+              oneOf:
+                - $ref: '#/components/schemas/ConflictingUnionA'
+                - $ref: '#/components/schemas/ConflictingUnionC'
+      description: anyOf merge -> a property with different unions is raw JSON, no sealed type is generated and the models keep their type property
+    ConflictingUnionA:
+      type: object
+      properties:
+        type:
+          type: string
+        a:
+          type: string
+    ConflictingUnionB:
+      type: object
+      properties:
+        type:
+          type: string
+        b:
+          type: string
+    ConflictingUnionC:
+      type: object
+      properties:
+        type:
+          type: string
+        c:
+          type: string
+    AnyOfEqualTypes:
+      anyOf:
+        - type: object
+          properties:
+            constrainedArray:
+              type: array
+              minItems: 1
+              items:
+                type: string
+            documentedItems:
+              type: array
+              items:
+                type: string
+                description: item of the first variant
+            refOrInline:
+              $ref: '#/components/schemas/Id'
+            flag:
+              type: boolean
+              enum: [ true ]
+            jsonValue:
+              $ref: '#/components/schemas/JsonValue'
+        - type: object
+          properties:
+            constrainedArray:
+              type: array
+              items:
+                type: string
+            documentedItems:
+              type: array
+              items:
+                type: string
+                description: item of the second variant
+            refOrInline:
+              type: string
+            flag:
+              type: boolean
+              enum: [ false ]
+            jsonValue:
+              $ref: '#/components/schemas/JsonValue'
+      description: anyOf merge -> properties that generate the same type in every variant keep it
+    AnyOfWidenedTypes:
+      anyOf:
+        - type: object
+          properties:
+            stringOrEnum:
+              type: string
+            differentEnums:
+              type: string
+              enum: [ a ]
+            uuidOrString:
+              type: string
+              format: uuid
+            integerOrInt32:
+              type: integer
+            numberOrInteger:
+              type: number
+            stringOrUntypedEnum:
+              type: string
+            stringOrConst:
+              type: string
+            enumOrConst:
+              type: string
+              enum: [ a ]
+        - type: object
+          properties:
+            stringOrEnum:
+              type: string
+              enum: [ a ]
+            differentEnums:
+              type: string
+              enum: [ b ]
+            uuidOrString:
+              type: string
+            integerOrInt32:
+              type: integer
+              format: int32
+            numberOrInteger:
+              type: integer
+            stringOrUntypedEnum:
+              enum: [ a ]
+            stringOrConst:
+              const: b
+            enumOrConst:
+              const: b
+      description: anyOf merge -> compatible primitive types are widened to String, Long or Double, in any order
+    AnyOfNullableInOneVariant:
+      anyOf:
+        - type: object
+          required: [ string, array, map, model, inlineObject, enumWithNull ]
+          properties:
+            string:
+              type: [ string, 'null' ]
+            array:
+              type: [ array, 'null' ]
+              items:
+                type: string
+            map:
+              type: [ object, 'null' ]
+              additionalProperties:
+                type: string
+            model:
+              anyOf:
+                - $ref: '#/components/schemas/Photo'
+                - type: 'null'
+            inlineObject:
+              type: [ object, 'null' ]
+              properties:
+                x:
+                  type: string
+            enumWithNull:
+              type: [ string, 'null' ]
+              enum: [ a, b, null ]
+        - type: object
+          required: [ string, array, map, model, inlineObject, enumWithNull ]
+          properties:
+            string:
+              type: string
+              deprecated: true
+              description: documented and deprecated in the non-null variant
+            array:
+              type: array
+              items:
+                type: string
+            map:
+              type: object
+              additionalProperties:
+                type: string
+            model:
+              $ref: '#/components/schemas/Photo'
+              description: documented next to the reference
+            inlineObject:
+              type: object
+              properties:
+                x:
+                  type: string
+            enumWithNull:
+              type: string
+              enum: [ a, b ]
+      description: anyOf merge -> required properties that are nullable in one variant are nullable, a null enum entry is no constant
+    AnyOfNestedNullEnumEntry:
+      anyOf:
+        - type: object
+          properties:
+            nested:
+              type: object
+              required: [ value ]
+              properties:
+                value:
+                  type: [ string, 'null' ]
+                  enum: [ a, null ]
+        - type: object
+          properties:
+            nested:
+              type: object
+              required: [ value ]
+              properties:
+                value:
+                  type: [ string, 'null' ]
+                  enum: [ a ]
+      description: anyOf merge -> an inline object whose nested nullable enums differ only in the null entry keeps its class
+    AnyOfNullOnlyInOneVariant:
+      anyOf:
+        - type: object
+          required: [ error, errorModel ]
+          properties:
+            error:
+              type: 'null'
+            errorModel:
+              $ref: '#/components/schemas/Photo'
+        - type: object
+          required: [ error, errorModel ]
+          properties:
+            error:
+              type: string
+            errorModel:
+              type: 'null'
+      description: anyOf merge -> properties that are only null in one variant are nullable and keep the type of the other one
+    CyclicPet:
+      type: object
+      required: [ name ]
+      properties:
+        name:
+          type: string
+      anyOf:
+        - $ref: '#/components/schemas/CyclicCat'
+        - $ref: '#/components/schemas/CyclicDog'
+      description: anyOf variants that extend the schema itself -> object with the merged properties of all variants
+    CyclicCat:
+      allOf:
+        - $ref: '#/components/schemas/CyclicPet'
+        - type: object
+          properties:
+            meow:
+              type: string
+    CyclicDog:
+      allOf:
+        - $ref: '#/components/schemas/CyclicPet'
+        - type: object
+          properties:
+            bark:
+              type: string
+    GenericData:
+      type: object
+      properties:
+        generic:
+          type: string
+    FooData:
+      type: object
+      properties:
+        foo:
+          type: string
+    KindBase:
+      type: object
+      required: [ kind ]
+      properties:
+        kind:
+          type: string
+        id:
+          type: string
+    KindVariantA:
+      allOf:
+        - $ref: '#/components/schemas/KindBase'
+        - type: object
+          properties:
+            a:
+              type: string
+    KindVariantB:
+      allOf:
+        - $ref: '#/components/schemas/KindBase'
+        - type: object
+          properties:
+            b:
+              type: string
+    DataBase:
+      type: object
+      properties:
+        data:
+          type: object
+    DataVariantA:
+      allOf:
+        - $ref: '#/components/schemas/DataBase'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/FooData'
+            a:
+              type: string
+    DataVariantB:
+      allOf:
+        - $ref: '#/components/schemas/DataBase'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/FooData'
+            b:
+              type: string
+    AnyOfUntypedRedeclaration:
+      allOf:
+        - $ref: '#/components/schemas/KindBase'
+        - anyOf:
+            - properties:
+                kind:
+                  const: a
+            - properties:
+                kind:
+                  const: b
+      description: anyOf variants that redeclare an inherited string without a type -> the inherited String is kept
+    AnyOfConflictingRedeclaration:
+      allOf:
+        - $ref: '#/components/schemas/KindBase'
+        - anyOf:
+            - properties:
+                kind:
+                  type: string
+                  enum: [ a ]
+            - properties:
+                kind:
+                  type: string
+                  enum: [ b ]
+      description: anyOf variants that redeclare an inherited string with different enums -> the inherited String is kept
+    AnyOfNarrowedRedeclaration:
+      allOf:
+        - $ref: '#/components/schemas/DataBase'
+        - anyOf:
+            - properties:
+                data:
+                  $ref: '#/components/schemas/FooData'
+                a:
+                  type: string
+            - properties:
+                data:
+                  $ref: '#/components/schemas/FooData'
+                b:
+                  type: string
+      description: anyOf variants that all narrow an inherited free-form object to the same model -> FooData
+    AnyOfModelRedeclaration:
+      allOf:
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/GenericData'
+        - anyOf:
+            - type: object
+              properties:
+                data:
+                  $ref: '#/components/schemas/FooData'
+                a:
+                  type: string
+            - type: object
+              properties:
+                data:
+                  $ref: '#/components/schemas/FooData'
+                b:
+                  type: string
+      description: anyOf variants that all redeclare an earlier model property with the same other model -> FooData
+    AnyOfExtendingNarrowedBase:
+      allOf:
+        - $ref: '#/components/schemas/KindBase'
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum: [ foo ]
+        - anyOf:
+            - $ref: '#/components/schemas/KindVariantA'
+            - $ref: '#/components/schemas/KindVariantB'
+      description: anyOf variants that extend the base schema again -> the enum that narrows the inherited string is kept
+    AnyOfNextToAllOf:
+      allOf:
+        - $ref: '#/components/schemas/DataBase'
+      anyOf:
+        - $ref: '#/components/schemas/DataVariantA'
+        - $ref: '#/components/schemas/DataVariantB'
+      description: anyOf next to the allOf with the base schema -> the model that narrows the free-form object is kept
+    AnyOfBeforeAllOfMember:
+      allOf:
+        - anyOf:
+            - $ref: '#/components/schemas/DataVariantA'
+            - $ref: '#/components/schemas/DataVariantB'
+        - $ref: '#/components/schemas/DataBase'
+      description: anyOf as allOf member before the base schema -> the model that narrows the free-form object is kept
+    AnyOfEvent:
+      anyOf:
+        - type: object
+          properties:
+            kind:
+              type: string
+            data:
+              $ref: '#/components/schemas/GenericData'
+            a:
+              type: string
+        - type: object
+          properties:
+            kind:
+              type: string
+            data:
+              $ref: '#/components/schemas/GenericData'
+            b:
+              type: string
+      description: anyOf merge -> base of AnyOfFooEvent with a String and a GenericData
+    AnyOfFooEvent:
+      allOf:
+        - $ref: '#/components/schemas/AnyOfEvent'
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum: [ foo ]
+            data:
+              $ref: '#/components/schemas/FooData'
+      description: properties redeclared after an inherited anyOf -> the enum and FooData are kept
+    TypedBase:
+      type: object
+      required: [ id ]
+      properties:
+        id:
+          type: string
+          deprecated: true
+          description: documented and deprecated in the base schema
+        amount:
+          type: integer
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/FooData'
+        enums:
+          type: array
+          items:
+            type: string
+            enum: [ a, b ]
+    AnyOfWiderRedeclaration:
+      allOf:
+        - $ref: '#/components/schemas/TypedBase'
+      anyOf:
+        - type: object
+          properties:
+            id:
+              type: [ string, 'null' ]
+            amount:
+              type: number
+              format: float
+            models:
+              type: array
+              minItems: 1
+            enums:
+              type: array
+              items:
+                type: string
+        - type: object
+          properties:
+            id:
+              type: [ string, 'null' ]
+            amount:
+              type: number
+              format: float
+            models:
+              type: array
+              maxItems: 5
+            enums:
+              type: array
+              items:
+                type: string
+      description: anyOf variants that all redeclare inherited properties with an equal, nullable or wider type -> the inherited properties are kept
+    AnyOfNarrowingLaterProperties:
+      allOf:
+        - anyOf:
+            - type: object
+              properties:
+                name:
+                  type: string
+                models:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/FooData'
+            - type: object
+              properties:
+                name:
+                  type: string
+                models:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/FooData'
+        - type: object
+          required: [ name ]
+          properties:
+            name:
+              type: [ string, 'null' ]
+            models:
+              type: array
+              items: {}
+      description: anyOf variants that all narrow properties declared after the anyOf -> non-null String and list of FooData
+    AnyOfTwice:
+      allOf:
+        - anyOf:
+            - properties:
+                value:
+                  type: string
+                  enum: [ a ]
+            - properties:
+                a:
+                  type: string
+        - anyOf:
+            - properties:
+                value:
+                  type: string
+                b:
+                  type: string
+            - properties:
+                value:
+                  type: string
+                c:
+                  type: string
+      description: two anyOfs that declare the same property -> the String of the last one
+    MultipartConflict:
+      anyOf:
+        - type: object
+          required: [ limit, file ]
+          properties:
+            limit:
+              type: string
+            file:
+              type: string
+            a:
+              type: string
+        - type: object
+          required: [ limit, file ]
+          properties:
+            limit:
+              type: integer
+              deprecated: true
+              description: documented and deprecated in the last variant
+              example: 10
+            file:
+              type: string
+              format: binary
+            b:
+              type: string
+      description: anyOf merge -> properties with conflicting types are raw JSON and keep the documentation of the last variant
+    Id:
+      type: string
+      description: primitive typealias
+    JsonValue:
+      anyOf:
+        - type: string
+        - type: number
+        - type: array
+          items:
+            $ref: '#/components/schemas/JsonValue'
+        - type: object
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+      description: recursive anyOf without properties -> raw JSON typealias
+    Names:
+      type: array
+      items:
+        type: string
+      description: array typealias
+    ModelIds:
+      type: string
+      enum: [ m1, m2 ]
+    LegacyModelIds:
+      type: string
+      enum: [ old1 ]
+    StringOrStringArray:
+      anyOf:
+        - type: string
+        - type: array
+          items:
+            type: string
+      description: anyOf of a string and an array of strings -> shape union
+    NonObjectAnyOf:
+      type: object
+      description: anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
+      properties:
+        sameType:
+          anyOf:
+            - type: string
+            - type: string
+              enum: [auto]
+        sameTypeNullable:
+          anyOf:
+            - type: integer
+            - type: integer
+              minimum: 0
+            - type: 'null'
+        mixed:
+          anyOf:
+            - type: string
+            - type: number
+        integerOrNumber:
+          anyOf:
+            - type: integer
+            - type: number
+        uuidOrString:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: string
+        nullableNumberOrInteger:
+          anyOf:
+            - type: number
+            - type: integer
+            - type: 'null'
+        severalTypes:
+          anyOf:
+            - type: [ integer, string ]
+            - type: integer
+          description: a variant that allows several types -> raw JSON
+        anyValue:
+          anyOf:
+            - {}
+            - type: string
+        objectOrArray:
+          anyOf:
+            - type: object
+              patternProperties:
+                ^(.*)$: {}
+            - type: array
+              items:
+                type: object
+                patternProperties:
+                  ^(.*)$: {}
+        objectWithPropertiesOrArray:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: object
+              properties:
+                name:
+                  type: string
+        objectWithPropertiesOrString:
+          anyOf:
+            - type: string
+            - type: object
+              properties:
+                name:
+                  type: string
+        objectWithPropertiesOrRefArray:
+          anyOf:
+            - $ref: '#/components/schemas/Names'
+            - type: object
+              properties:
+                name:
+                  type: string
+        booleanOrObject:
+          anyOf:
+            - type: boolean
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: a boolean next to an object -> shape union
+        arrayStringOrObject:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: string
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: an array, a string and an object -> shape union with a variant per shape
+        primitivesOrObject:
+          anyOf:
+            - type: string
+            - type: boolean
+            - type: object
+              properties:
+                name:
+                  type: string
+          description: two primitives next to an object share a shape -> raw JSON
+        nestedShapeUnionOrObject:
+          anyOf:
+            - anyOf:
+                - type: string
+                - type: array
+                  items:
+                    type: string
+            - type: object
+          description: a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+        refShapeUnionOrObject:
+          anyOf:
+            - $ref: '#/components/schemas/StringOrStringArray'
+            - type: object
+          description: a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
+        stringOrRefEnum:
+          anyOf:
+            - type: string
+            - $ref: '#/components/schemas/ModelIds'
+          description: string next to a referenced string enum -> String
+        refEnums:
+          anyOf:
+            - $ref: '#/components/schemas/ModelIds'
+            - $ref: '#/components/schemas/LegacyModelIds'
+          description: only referenced string enums -> String
+    TypedMapAnyOf:
+      anyOf:
+        - type: object
+          additionalProperties:
+            type: string
+          description: not the description of the typealias
+        - type: object
+          minProperties: 1
+          additionalProperties:
+            type: string
+          deprecated: true
+    RefMapAnyOf:
+      anyOf:
+        - $ref: '#/components/schemas/StringMap'
+        - $ref: '#/components/schemas/TypedMapAnyOf'
+      description: anyOf of references to the same map type -> map typealias
+    SingleRefMapAnyOf:
+      anyOf:
+        - $ref: '#/components/schemas/StringMap'
+      description: anyOf with a single map -> map typealias
+    SiblingMapAnyOf:
+      type: object
+      additionalProperties:
+        type: string
+      anyOf:
+        - type: object
+          required: [ a ]
+        - type: object
+          required: [ b ]
+      description: map declared next to an anyOf -> class with a bucket
+    RecursiveMapAnyOf:
+      anyOf:
+        - type: object
+          additionalProperties:
+            $ref: '#/components/schemas/RecursiveMapAnyOf'
+        - type: object
+          minProperties: 1
+          additionalProperties:
+            $ref: '#/components/schemas/RecursiveMapAnyOf'
+      description: anyOf of maps that refer back to it -> raw JSON, a typealias can't be recursive
+    CollectionAnyOf:
+      type: object
+      required: [ nullableArray ]
+      description: anyOf of arrays or maps -> the shared type, or raw JSON
+      properties:
+        maps:
+          $ref: '#/components/schemas/RefMapAnyOf'
+        arrays:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - $ref: '#/components/schemas/Names'
+        modelArrays:
+          anyOf:
+            - type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+            - type: array
+              maxItems: 3
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+        nullableArray:
+          anyOf:
+            - type: [ array, 'null' ]
+              items:
+                type: string
+            - type: array
+              items:
+                type: string
+          description: null in one variant -> nullable
+        differentArrays:
+          anyOf:
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: integer
+          description: different item types -> raw JSON
+        differentMapNullability:
+          anyOf:
+            - type: object
+              additionalProperties:
+                type: string
+            - type: object
+              additionalProperties:
+                type: [ string, 'null' ]
+          description: values that allow null in only one variant -> raw JSON
+        arrayOrString:
+          anyOf:
+            - type: [ array, string ]
+              items:
+                type: string
+            - type: array
+              items:
+                type: string
+          description: variant with several types -> raw JSON
+        severalItemTypesInOne:
+          anyOf:
+            - type: array
+              items:
+                type: [ integer, string ]
+            - type: array
+              items:
+                type: integer
+          description: items with several types in one variant -> raw JSON
+        severalItemTypesInBoth:
+          anyOf:
+            - type: array
+              items:
+                type: [ integer, string ]
+            - type: array
+              minItems: 1
+              items:
+                type: [ integer, string ]
+          description: items with several types in both variants -> raw JSON
+        untypedArray:
+          type: array
+          description: array without items -> list of raw JSON
+        nestedUntypedArrays:
+          anyOf:
+            - type: array
+              items:
+                type: array
+            - type: array
+              minItems: 1
+              items:
+                type: array
+          description: equal arrays of arrays without items -> list of lists of raw JSON
+    UntypedArray:
+      type: array
+      description: array without items -> typealias for a list of raw JSON
+    MapVariantShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/TypedMapAnyOf'
+      description: shape-based oneOf with an anyOf of equal maps -> that variant is the map
+    NullableVariants:
+      type: object
+      required: [ mode, refMode, modelOrEnum, notNull ]
+      description: anyOf or oneOf with a variant that allows null -> nullable
+      properties:
+        mode:
+          anyOf:
+            - type: [ string, 'null' ]
+            - type: string
+              enum: [ auto ]
+        refMode:
+          anyOf:
+            - type: string
+            - $ref: '#/components/schemas/NullableMode'
+        modelOrEnum:
+          oneOf:
+            - $ref: '#/components/schemas/Photo'
+            - type: string
+              enum: [ a, null ]
+        notNull:
+          anyOf:
+            - type: string
+            - type: string
+              enum: [ auto ]
+          description: no variant allows null -> not null
+    NullableMode:
+      type: [ string, 'null' ]
+      enum: [ auto, null ]
     ExtendedPhoto:
       allOf:
         - $ref: '#/components/schemas/Photo'
@@ -876,6 +2200,385 @@ components:
         - type: string
         - $ref: '#/components/schemas/ShapeUnion'
       description: shape-based oneOf with a shape union variant -> that variant covers both the object and the array shape
+    ObjectOrArray:
+      anyOf:
+        - type: array
+          items:
+            type: string
+        - type: object
+          properties:
+            name:
+              type: string
+      description: anyOf of an array and an object -> shape union
+    ObjectOrArrayOrNull:
+      anyOf:
+        - type: array
+          items:
+            type: string
+        - type: object
+          properties:
+            name:
+              type: string
+        - type: 'null'
+      description: anyOf of an array, an object and null -> shape union, null does not count as a shape
+    RawVariantShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ObjectOrArray'
+      description: shape-based oneOf with a shape union variant from an anyOf -> that variant covers both the object and the array shape
+    NullableRawVariantShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ObjectOrArrayOrNull'
+      description: shape-based oneOf with a nullable anyOf shape union variant -> null does not count as a shape
+    ObjectsOrArray:
+      anyOf:
+        - type: array
+          items:
+            type: string
+        - type: object
+          properties:
+            a:
+              type: string
+        - type: object
+          properties:
+            b:
+              type: string
+      description: anyOf of an array and two objects that share a shape -> raw JSON typealias
+    ObjectsOrArrayShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ObjectsOrArray'
+      description: shape-based oneOf with a raw JSON variant that covers the object and the array shape -> that variant wraps raw JSON
+    NullType:
+      type: 'null'
+      description: type null -> raw JSON typealias
+    ObjectOrArrayOrRefNull:
+      anyOf:
+        - type: array
+          items:
+            type: string
+        - type: object
+          properties:
+            name:
+              type: string
+        - $ref: '#/components/schemas/NullType'
+        - type: [ string, 'null' ]
+          enum: [ null ]
+      description: anyOf of an array, an object, a referenced null type and an enum with only null -> shape union, null does not count as a shape
+    RefNullVariantShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ObjectOrArrayOrRefNull'
+      description: shape-based oneOf with a variant that allows null through a reference and an enum -> null does not count as a shape
+    FreeFormObject:
+      type: object
+      description: object without properties -> raw JSON typealias
+    FreeFormVariantShapeUnion:
+      oneOf:
+        - type: string
+        - anyOf:
+            - $ref: '#/components/schemas/FreeFormObject'
+            - $ref: '#/components/schemas/StringMap'
+      description: shape-based oneOf with an anyOf of a free-form object and a map -> that variant is raw JSON and covers the object shape
+    FreeFormShapeUnion:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/FreeFormObject'
+      description: shape-based oneOf with a free-form object -> that variant is raw JSON and covers the object shape
+    PrimitivesShapeUnion:
+      oneOf:
+        - anyOf:
+            - type: string
+            - type: number
+        - type: array
+          items:
+            type: string
+      description: shape-based oneOf with an anyOf of different primitive types -> that variant is raw JSON and covers the primitive shape
+    OverlappingRawVariant:
+      oneOf:
+        - $ref: '#/components/schemas/OverlappingRawVariantItem'
+        - $ref: '#/components/schemas/ObjectOrArray'
+      description: oneOf of an object and an anyOf shape union that also covers the object shape -> raw JSON typealias
+    OverlappingRawVariantItem:
+      type: object
+      properties:
+        type:
+          type: string
+          description: not a discriminator, kept as a regular property
+        n:
+          type: string
+    OverlappingPrimitiveVariant:
+      oneOf:
+        - type: string
+        - anyOf:
+            - type: integer
+            - type: number
+      description: oneOf with an anyOf of compatible primitive types next to another primitive -> raw JSON typealias
+    SeveralTypesShapeUnion:
+      oneOf:
+        - type: [ string, integer ]
+        - $ref: '#/components/schemas/ShapeUnionItem'
+      description: shape-based oneOf with a variant of several primitive types -> that variant is raw JSON and covers the primitive shape
+    ClasslessOneOf:
+      type: object
+      description: oneOf without a discriminator whose variants share a JSON shape and generate no class -> wider primitive type or raw JSON
+      properties:
+        stringOrInteger:
+          oneOf:
+            - type: string
+            - type: integer
+        integerOrNumber:
+          oneOf:
+            - type: integer
+            - type: number
+        constants:
+          oneOf:
+            - type: string
+              const: a
+            - type: string
+              const: b
+        enums:
+          oneOf:
+            - $ref: '#/components/schemas/SealedClassType'
+            - type: string
+              enum: [ other ]
+        arrays:
+          oneOf:
+            - type: array
+              items:
+                type: string
+            - type: array
+              items:
+                type: integer
+        modelOrPrimitives:
+          oneOf:
+            - $ref: '#/components/schemas/Photo'
+            - type: string
+            - type: boolean
+    SeveralTypes:
+      type: object
+      required: [ nullableStringOrInteger ]
+      description: properties with several types -> raw JSON, or a double for integer and number
+      properties:
+        stringOrArray:
+          type: [ string, array ]
+          items:
+            type: string
+        nullableStringOrInteger:
+          anyOf:
+            - type: [ string, integer ]
+            - type: 'null'
+        integerOrNumber:
+          type: [ integer, number ]
+        nullableString:
+          type: [ string, 'null' ]
+        modelOrSeveralTypes:
+          anyOf:
+            - $ref: '#/components/schemas/Photo'
+            - type: [ string, integer ]
+    InlineOneOf:
+      oneOf:
+        - type: object
+          required: [ type, text ]
+          properties:
+            type:
+              type: string
+              const: text
+            text:
+              type: string
+        - allOf:
+            - $ref: '#/components/schemas/InlineOneOfImage'
+            - type: object
+              properties:
+                width:
+                  type: integer
+        - $ref: '#/components/schemas/InlineOneOfOther'
+      description: oneOf without a discriminator whose inline objects have a constant type -> sealed interface that uses the constants
+    InlineOneOfImage:
+      type: object
+      required: [ type ]
+      properties:
+        type:
+          type: string
+          enum: [ image ]
+        url:
+          type: string
+    InlineOneOfOther:
+      type: object
+      properties:
+        type:
+          type: string
+        other:
+          type: string
+    InlineDiscriminatedOneOf:
+      oneOf:
+        - type: object
+          required: [ kind ]
+          properties:
+            kind:
+              type: string
+              const: a
+            aValue:
+              type: string
+        - type: object
+          required: [ kind ]
+          properties:
+            kind:
+              type: string
+              const: b
+            bValue:
+              type: string
+      discriminator:
+        propertyName: kind
+      description: oneOf with a discriminator and inline objects -> sealed interface that uses the constants
+    InlineOneOfWithoutConstants:
+      oneOf:
+        - type: object
+          properties:
+            a:
+              type: string
+        - type: object
+          properties:
+            b:
+              type: string
+      description: oneOf with inline objects that can't be told apart by their type -> raw JSON typealias
+    ConstantTypeOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ConstantTypeCat'
+        - $ref: '#/components/schemas/ConstantTypeBird'
+        - type: object
+          required: [ type ]
+          properties:
+            type:
+              const: dog
+            bark:
+              type: string
+      description: oneOf without a discriminator whose referenced models have a constant type -> sealed interface that uses the constants
+    ConstantTypeDiscriminatedOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ConstantTypeBird'
+        - $ref: '#/components/schemas/ConstantTypeFish'
+      discriminator:
+        propertyName: type
+        mapping:
+          parrot: '#/components/schemas/ConstantTypeBird'
+      description: the mapping takes precedence over the constant type
+    ConstantTypeFishOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ConstantTypeFish'
+        - $ref: '#/components/schemas/ConstantTypeCat'
+      description: the name from the discriminated oneOf that is declared before is kept
+    ConstantTypeConflictOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ConstantTypeCat'
+        - type: object
+          required: [ type ]
+          properties:
+            type:
+              const: cat
+            lives:
+              type: integer
+      description: oneOf with the same constant type in two variants -> raw JSON typealias
+    ConstantTypeCat:
+      type: object
+      required: [ type, meow ]
+      properties:
+        type:
+          const: cat
+        meow:
+          type: string
+    ConstantTypeBird:
+      type: object
+      required: [ type ]
+      properties:
+        type:
+          type: string
+          enum: [ bird ]
+        song:
+          type: string
+    ConstantTypeFish:
+      type: object
+      required: [ type ]
+      properties:
+        type:
+          const: fish
+        depth:
+          type: integer
+    RecursiveArrayA:
+      type: array
+      items:
+        anyOf:
+          - $ref: '#/components/schemas/RecursiveArrayB'
+      description: arrays that contain each other through an anyOf -> lists of raw JSON
+    RecursiveArrayB:
+      type: array
+      items:
+        anyOf:
+          - $ref: '#/components/schemas/RecursiveArrayA'
+    RecursiveMapA:
+      type: object
+      additionalProperties:
+        anyOf:
+          - $ref: '#/components/schemas/RecursiveMapB'
+      description: maps that contain each other through an anyOf -> maps of raw JSON
+    RecursiveMapB:
+      type: object
+      additionalProperties:
+        anyOf:
+          - $ref: '#/components/schemas/RecursiveMapA'
+    RecursiveCollections:
+      type: object
+      description: properties with recursive arrays and maps -> raw JSON at the point of recursion
+      properties:
+        arrays:
+          $ref: '#/components/schemas/RecursiveArrayA'
+        inlineArrays:
+          anyOf:
+            - $ref: '#/components/schemas/RecursiveArrayB'
+        maps:
+          $ref: '#/components/schemas/RecursiveMapA'
+    RecursiveUnionA:
+      anyOf:
+        - type: string
+        - $ref: '#/components/schemas/RecursiveUnionB'
+        - $ref: '#/components/schemas/RecursiveUnionC'
+      description: unions that refer to each other and only allow primitives -> the shared or wider type
+    RecursiveUnionB:
+      anyOf:
+        - type: string
+          format: date
+        - $ref: '#/components/schemas/RecursiveUnionA'
+        - $ref: '#/components/schemas/RecursiveUnionC'
+    RecursiveUnionC:
+      anyOf:
+        - type: string
+        - $ref: '#/components/schemas/RecursiveUnionA'
+        - $ref: '#/components/schemas/RecursiveUnionB'
+    RecursiveAnyOfNode:
+      type: object
+      description: inline unions that contain the enclosing model -> the nested class refers to itself
+      properties:
+        name:
+          type: string
+        children:
+          type: array
+          items:
+            anyOf:
+              - $ref: '#/components/schemas/RecursiveAnyOfNode'
+              - $ref: '#/components/schemas/RecursiveAnyOfLeaf'
+        parent:
+          allOf:
+            - $ref: '#/components/schemas/RecursiveAnyOfNode'
+            - type: object
+              properties:
+                depth:
+                  type: integer
+    RecursiveAnyOfLeaf:
+      type: object
+      properties:
+        value:
+          type: integer
     DeprecatedUnion:
       deprecated: true
       oneOf:
@@ -996,6 +2699,14 @@ components:
           type: object
           additionalProperties:
             type: string
+    SymbolEnum:
+      type: string
+      enum: [ a, '', '-', '<=' ]
+      description: enum values without letters or digits -> constants named EMPTY or by character code
+    CollidingEnum:
+      type: string
+      enum: [ '-name', name, '+1', '-1', asc, ASC, '', empty ]
+      description: enum values with the same constant name -> every value keeps a constant
     SealedClassType:
       type: string
       enum:
@@ -1248,6 +2959,51 @@ components:
           additionalProperties:
             type: integer
       description: later allOf member overrides the inherited bucket
+    ConflictingHybrid:
+      anyOf:
+        - type: object
+          properties:
+            a:
+              type: string
+          additionalProperties:
+            type: string
+        - type: object
+          properties:
+            b:
+              type: string
+          additionalProperties:
+            type: integer
+      description: anyOf variants with different value types -> JsonElement values
+    WidenedHybrid:
+      anyOf:
+        - type: object
+          properties:
+            a:
+              type: string
+          additionalProperties:
+            type: number
+        - type: object
+          properties:
+            b:
+              type: string
+          additionalProperties:
+            type: integer
+      description: anyOf variants with compatible value types -> values of the wider type
+    NullableInOneVariantHybrid:
+      anyOf:
+        - type: object
+          properties:
+            a:
+              type: string
+          additionalProperties:
+            type: [ string, "null" ]
+        - type: object
+          properties:
+            b:
+              type: string
+          additionalProperties:
+            type: string
+      description: only one anyOf variant allows null values -> nullable values
     ObjectValueHybrid:
       type: object
       properties:

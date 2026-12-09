@@ -2,11 +2,14 @@ package com.kroegerama.openapi.kmp.gen.spec
 
 import com.kroegerama.openapi.kmp.gen.Logger
 import com.kroegerama.openapi.kmp.gen.OptionSet
+import com.kroegerama.openapi.kmp.gen.language.asTypeName
 import io.swagger.parser.OpenAPIParser
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.Operation
 import io.swagger.v3.oas.models.PathItem
 import io.swagger.v3.oas.models.Paths
+import io.swagger.v3.oas.models.SpecVersion
+import io.swagger.v3.oas.models.media.Content
 import io.swagger.v3.oas.models.media.MediaType
 import io.swagger.v3.oas.models.media.Schema
 import io.swagger.v3.oas.models.parameters.Parameter
@@ -19,6 +22,12 @@ class SpecParser(
     private val options: OptionSet,
     private val logger: Logger
 ) {
+    /**
+     * The names of the component schemas by their Kotlin type name, which different spellings such as `not_found` and `NotFound` share.
+     * An array or map with inline elements is also listed under the type name of its elements.
+     */
+    private val schemaNames = mutableMapOf<String, String>()
+
     fun parseAndResolve(): OpenAPI {
         val result = OpenAPIParser().readLocation(specFile, emptyList(), SpecConfig.parseOptions)
         if (!options.allowParseErrors && (!result.messages.isNullOrEmpty() || result.openAPI == null)) {
@@ -28,7 +37,15 @@ class SpecParser(
             throw IllegalStateException("Cannot parse spec $specFile")
         }
 
+        result.openAPI.components?.schemas?.keys?.associateByTo(schemaNames) { it.asTypeName() }
+        val spec = ClassifiedSpec(result.openAPI)
+        result.openAPI.components?.schemas?.forEach { (name, schema) ->
+            if (schema.needsName(spec)) {
+                schemaNames.putIfAbsent(schema.elementTypeName(spec, name.asTypeName()), name)
+            }
+        }
         result.openAPI.flattenPaths()
+        result.openAPI.flattenComponents()
         result.openAPI.filterOperations()
         result.openAPI.filterSchemas()
         result.openAPI.components?.schemas?.forEach { (name, schema) ->
@@ -82,8 +99,7 @@ class SpecParser(
         operationNames: MutableSet<String>
     ) {
         mediaType.schema?.let { schema ->
-            val type = schema.effectiveSchema().getSpecType()
-            if (type.needsName) {
+            if (schema.needsName(ClassifiedSpec(this))) {
                 val plainName = "$baseName.$suffix"
                 val mimeToken = mimeToken(mimeType)
                 val methodName = method.name.lowercase() + "." + baseName
@@ -97,11 +113,32 @@ class SpecParser(
 
     private fun OpenAPI.flattenParameter(baseName: String, parameter: Parameter) {
         parameter.schema?.let { schema ->
-            val type = schema.effectiveSchema().getSpecType()
-            if (type.needsName) {
+            if (schema.needsName(ClassifiedSpec(this))) {
                 val plainName = baseName + "." + parameter.name
                 val name = hoistSchema(schema, listOf(plainName, plainName + "." + parameter.`in`))
                 parameter.schema = Schema<Any>().`$ref`("#/components/schemas/$name")
+            }
+        }
+    }
+
+    /** Names the inline schemas of shared components after the component. In a 3.0 spec, the parser has already copied them into the paths. */
+    private fun OpenAPI.flattenComponents() {
+        if (specVersion != SpecVersion.V31) return
+        components?.parameters?.forEach { (key, parameter) ->
+            parameter.schema?.takeIf { it.needsName(ClassifiedSpec(this)) }?.let { schema ->
+                val name = hoistSchema(schema, listOf(key, "$key.parameter"))
+                parameter.schema = Schema<Any>().`$ref`("#/components/schemas/$name")
+            }
+        }
+        components?.requestBodies?.forEach { (key, requestBody) -> flattenComponentContent(key, "request", requestBody.content) }
+        components?.responses?.forEach { (key, response) -> flattenComponentContent(key, "response", response.content) }
+    }
+
+    private fun OpenAPI.flattenComponentContent(key: String, suffix: String, content: Content?) {
+        content?.forEach { (mimeType, mediaType) ->
+            mediaType.schema?.takeIf { it.needsName(ClassifiedSpec(this)) }?.let { schema ->
+                val name = hoistSchema(schema, listOf(key, "$key.$suffix", "$key.${mimeToken(mimeType)}.$suffix"))
+                mediaType.schema = Schema<Any>().`$ref`("#/components/schemas/$name")
             }
         }
     }
@@ -113,13 +150,18 @@ class SpecParser(
         val names = baseNames.map { createSchemaName(it) }
         val candidates = names.asSequence() + generateSequence(2) { it + 1 }.map { names.first() + it }
         for (candidate in candidates) {
-            val existing = components?.schemas?.get(candidate)
-            if (existing == null) {
+            val typeName = candidate.asTypeName()
+            val existingName = schemaNames[typeName]
+            if (existingName == null) {
+                val elementTypeName = schema.elementTypeName(ClassifiedSpec(this), typeName)
+                if (elementTypeName in schemaNames) continue
                 schema(candidate, schema)
+                schemaNames[typeName] = candidate
+                schemaNames[elementTypeName] = candidate
                 return candidate
             }
-            if (existing == schema) {
-                return candidate
+            if (components?.schemas?.get(existingName) == schema) {
+                return existingName
             }
         }
         error("No schema name available for ${names.first()}")

@@ -44,10 +44,13 @@ fun String.asTypeName() = splitHelper(
     firstCharModifier = { it }
 )
 
+/** The constant name for an enum value. Values without ASCII letters or digits are named by their character codes, an empty value is `EMPTY`. */
 fun String.asConstantName() = splitHelper(
     partModifier = { part ->
         part.uppercase()
     },
     separator = "_",
     firstCharModifier = { it }
-)
+).ifEmpty {
+    if (isEmpty()) "EMPTY" else map { "U" + it.code.toString(16).uppercase().padStart(4, '0') }.joinToString("_")
+}

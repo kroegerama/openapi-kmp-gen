@@ -1,7 +1,6 @@
 package com.kroegerama.openapi.kmp.gen.spec
 
 import com.kroegerama.openapi.kmp.gen.Constants
-import com.kroegerama.openapi.kmp.gen.OptionSet
 import com.kroegerama.openapi.kmp.gen.language.asConstantName
 import com.kroegerama.openapi.kmp.gen.language.asFieldName
 import com.kroegerama.openapi.kmp.gen.language.asFunctionName
@@ -29,20 +28,24 @@ typealias SchemaNameEvaluator = (List<String>) -> List<String>
 typealias SchemaEmitter = (SpecSchema.NamedSpecSchema) -> Unit
 
 class SpecConverter(
-    private val spec: OpenAPI,
-    private val options: OptionSet
+    private val openAPI: OpenAPI
 ) {
+
+    private val spec = ClassifiedSpec(openAPI)
 
     private val modelSerialNames = mutableMapOf<List<String>, String>()
     private val modelInterfaces = mutableMapOf<List<String>, MutableList<List<String>>>()
     private val ignoredProperties = mutableMapOf<List<String>, MutableSet<String>>()
 
+    /** The type names of the inline schemas that are being converted. A merged schema can contain itself through a reference to its parent. */
+    private val inlineTypeNames = IdentityHashMap<Schema<*>, List<String>>()
+
     fun convert(
         createdAt: OffsetDateTime
     ): SpecModel {
-        registerSealedDiscriminatorProperties()
+        registerDiscriminatorProperties()
 
-        val info = spec.info
+        val info = openAPI.info
 
         val fileHeader = with(info) {
             buildString {
@@ -83,28 +86,20 @@ class SpecConverter(
     }
 
     /**
-     * Registers each sealed schema's effective discriminator property, the `type` fallback included, as an
-     * ignored property of its `$ref` variants. Must run before schema conversion: [convertObject] consumes
-     * [ignoredProperties] in spec declaration order, so a variant declared before its sealed
-     * wrapper would otherwise keep an explicit discriminator property that collides with the
-     * inherited `@JsonClassDiscriminator` at runtime.
+     * Fills [ignoredProperties] with the discriminator properties of all generated sealed types by converting the schemas once and discarding
+     * the result. Must run before the actual conversion, because a variant can be declared before its sealed type.
      */
-    private fun registerSealedDiscriminatorProperties() {
-        SpecVisitor(spec, options).visit(allComponentSchemas = true) { schema ->
-            val discriminatorProperty = schema.sealedDiscriminatorName() ?: return@visit
-            if (schema.shapeVariants() != null) return@visit
-            schema.sealedVariants()?.forEach { variant ->
-                val ref = variant.effectiveSchema().`$ref` ?: return@forEach
-                ignoredProperties.getOrPut(ref.refAsTypeNames(), ::mutableSetOf) += discriminatorProperty
-            }
-        }
+    private fun registerDiscriminatorProperties() {
+        convertSchemas()
+        modelSerialNames.clear()
+        modelInterfaces.clear()
     }
 
     private fun convertMetadata(
         info: Info?,
         createdAt: OffsetDateTime
     ): SpecMetadata {
-        val specServers = spec.servers.orEmpty()
+        val specServers = openAPI.servers.orEmpty()
         val servers = specServers.map { server -> server.asBaseUrl() }
 
         return SpecMetadata(
@@ -117,7 +112,7 @@ class SpecConverter(
     }
 
     private fun convertSecuritySchemes(): List<SpecSecurityScheme> {
-        return spec.components?.securitySchemes.orEmpty().mapNotNull { (securitySchemeName, securityScheme) ->
+        return openAPI.components?.securitySchemes.orEmpty().mapNotNull { (securitySchemeName, securityScheme) ->
             val type = when (securityScheme.type) {
                 SecurityScheme.Type.APIKEY -> when (securityScheme.`in`) {
                     SecurityScheme.In.HEADER -> SpecSecurityScheme.Type.Header
@@ -151,7 +146,7 @@ class SpecConverter(
 
     private fun convertSchemas(): List<SpecSchema.NamedSpecSchema> {
         val schemas = mutableListOf<SpecSchema.NamedSpecSchema>()
-        spec.components?.schemas?.forEach { (name, schema) ->
+        openAPI.components?.schemas?.forEach { (name, schema) ->
             val typeName = name.asTypeName()
             val converted = convertNamedSchema(
                 typeNames = listOf(typeName),
@@ -169,7 +164,7 @@ class SpecConverter(
     private fun convertApis(): List<SpecApi> {
         val apis = mutableMapOf<String, MutableList<SpecOperation>>()
 
-        spec.paths?.forEach { (path, pathItem) ->
+        openAPI.paths?.forEach { (path, pathItem) ->
             pathItem.readOperationsMap().forEach { (method, operation) ->
                 val tags = operation.resolveTags()
                 val specOperation = convertOperation(path, pathItem, method, operation)
@@ -213,14 +208,14 @@ class SpecConverter(
 
         val requestBody = operation.requestBody?.let { requestBody ->
             if (requestBody.`$ref` != null) {
-                requireNotNull(requestBody.resolveRef(spec)) { "cannot resolve requestBody ref" }
+                requireNotNull(requestBody.resolveRef(openAPI)) { "cannot resolve requestBody ref" }
             } else {
                 requestBody
             }
         }
         val requestBodyEntry = requestBody?.let { requestBody ->
             val contentTypes = if (requestBody.`$ref` != null) {
-                requireNotNull(requestBody.resolveRef(spec)) { "cannot resolve requestBody ref" }
+                requireNotNull(requestBody.resolveRef(openAPI)) { "cannot resolve requestBody ref" }
             } else {
                 requestBody
             }.content.orEmpty().entries
@@ -252,7 +247,7 @@ class SpecConverter(
             } ?: return@let null
 
             val response = if (apiResponse.`$ref` != null) {
-                requireNotNull(apiResponse.resolveRef(spec)) { "cannot resolve response ref" }
+                requireNotNull(apiResponse.resolveRef(openAPI)) { "cannot resolve response ref" }
             } else {
                 apiResponse
             }
@@ -295,7 +290,7 @@ class SpecConverter(
         )
 
         val securityIds = operation.security.orEmpty().ifEmpty {
-            spec.security.orEmpty()
+            openAPI.security.orEmpty()
         }.flatMap { it.keys }.distinct().map {
             it.asTypeName()
         }
@@ -339,21 +334,24 @@ class SpecConverter(
 
     private fun classifyMultipartParts(mediaType: MediaType): MultipartParts {
         val bodySchema = mediaType.schema ?: return MultipartParts.None
-        val bodyTypeNames = bodySchema.effectiveSchema().`$ref`?.refAsTypeNames()
+        val bodyTypeNames = bodySchema.effectiveSchema(spec).`$ref`?.refAsTypeNames()
         val properties = bodySchema.resolveProperties(
             spec = spec,
             ignoreProperties = bodyTypeNames?.let { ignoredProperties[it] }.orEmpty()
         )
-        val is31 = spec.specVersion == SpecVersion.V31
-        val untypedParts = mutableSetOf<String>()
+        val is31 = openAPI.specVersion == SpecVersion.V31
+        val fileParts = mutableSetOf<String>()
+        var hasAmbiguousParts = false
         val mediaTypes = mutableMapOf<String, String>()
         properties.forEach { (name, propertySchema) ->
-            val resolved = propertySchema.resolvePart()
-            val target = if (resolved.getSpecType() == SpecSchemaType.Array) resolved.items?.resolvePart() else resolved
-            if (target != null && target.isUntyped()) {
-                untypedParts += name
+            val target = propertySchema.resolvePart()
+            val fileVariants = target.fileVariants()
+            if (fileVariants.any { is31 || it.isBinary() }) {
+                fileParts += name
+            } else if (fileVariants.isNotEmpty()) {
+                hasAmbiguousParts = true
             }
-            target?.contentMediaType?.trim()?.takeIf { it.isNotEmpty() && '*' !in it }?.let {
+            target.contentMediaType?.trim()?.takeIf { it.isNotEmpty() && '*' !in it }?.let {
                 mediaTypes[name] = it
             }
         }
@@ -364,28 +362,39 @@ class SpecConverter(
             contentType?.let { name to it }
         }.toMap()
         return MultipartParts(
-            fileParts = if (is31) untypedParts else emptySet(),
-            hasAmbiguousParts = !is31 && untypedParts.isNotEmpty(),
+            fileParts = fileParts,
+            hasAmbiguousParts = hasAmbiguousParts,
             contentTypes = contentTypes,
             mediaTypes = mediaTypes
         )
     }
 
+    // An array is sent as one part per item, so its items are the part.
     private fun Schema<*>.resolvePart(): Schema<*> {
-        val visited: MutableSet<Schema<*>> = Collections.newSetFromMap(IdentityHashMap())
-        var resolved = effectiveSchema()
-        while (resolved.`$ref` != null && visited.add(resolved)) {
-            resolved = (resolved.resolveRef(spec) ?: break).effectiveSchema()
-        }
-        return resolved
+        val resolved = resolveEffectiveSchema(spec)
+        return if (resolved.getSpecType(spec) == SpecSchemaType.Array) resolved.itemsSchema().resolveEffectiveSchema(spec) else resolved
     }
 
+    /** The binary and untyped schemas this resolved part can match, including those in nested unions. */
+    private fun Schema<*>.fileVariants(
+        visited: MutableSet<Schema<*>> = Collections.newSetFromMap(IdentityHashMap())
+    ): List<Schema<*>> {
+        if (!visited.add(this)) return emptyList()
+        if (isBinary()) return listOf(this)
+        if (!isUntyped()) return emptyList()
+        val variants = if (this is RawUnionSchema) variants else oneOf.orEmpty() + anyOf.orEmpty()
+        if (variants.isEmpty()) return listOf(this)
+        return variants.flatMap { it.resolvePart().fileVariants(visited) }
+    }
+
+    private fun Schema<*>.isBinary(): Boolean = getSpecType(spec) == SpecSchemaType.Primitive(SpecPrimitiveType.Binary)
+
     private fun Schema<*>.isUntyped(): Boolean =
-        type == null && types.isNullOrEmpty() && enum.isNullOrEmpty() && getSpecType() == SpecSchemaType.Raw
+        type == null && types.isNullOrEmpty() && enum.isNullOrEmpty() && const == null && getSpecType(spec) == SpecSchemaType.Raw
 
     private fun convertParameter(parameter: Parameter): SpecParameter {
         if (parameter.`$ref` != null) {
-            val actualParameter = parameter.resolveRef(spec)
+            val actualParameter = parameter.resolveRef(openAPI)
             require(actualParameter != null) { "cannot resolve parameter ref" }
             return convertParameter(actualParameter)
         }
@@ -403,8 +412,8 @@ class SpecConverter(
     }
 
     private fun resolveSchema(schema: Schema<*>): SpecSchema.SimpleType {
-        val effective = schema.effectiveSchema()
-        return when (val type = effective.getSpecType()) {
+        val effective = schema.mergedEffectiveSchema(spec)
+        return when (val type = effective.getSpecType(spec)) {
             SpecSchemaType.Raw -> SpecSchema.AnyComplex
             SpecSchemaType.Ref -> SpecSchema.Ref(
                 typeNames = effective.`$ref`.refAsTypeNames()
@@ -415,8 +424,8 @@ class SpecConverter(
             )
 
             SpecSchemaType.Array -> SpecSchema.Array(
-                items = resolveSchema(effective.items),
-                itemsNullable = effective.items.isNullable(spec, null)
+                items = resolveSchema(effective.itemsSchema()),
+                itemsNullable = effective.itemsSchema().isNullable(spec, null)
             )
 
             SpecSchemaType.Map -> {
@@ -470,7 +479,7 @@ class SpecConverter(
         schemaNameEvaluator: SchemaNameEvaluator,
         schemaEmitter: SchemaEmitter
     ): SpecSchema.NamedSpecSchema {
-        val effective = schema.effectiveSchema()
+        val effective = schema.mergedEffectiveSchema(spec)
         if (effective !== schema) {
             val converted = convertNamedSchema(
                 typeNames = typeNames,
@@ -508,7 +517,7 @@ class SpecConverter(
                 )
             }
         }
-        return when (val type = schema.getSpecType()) {
+        return when (val type = schema.getSpecType(spec)) {
             SpecSchemaType.Raw -> SpecSchema.Typealias(
                 typeNames = typeNames,
                 deprecated = schema.deprecated ?: false,
@@ -545,12 +554,12 @@ class SpecConverter(
                 schema = SpecSchema.Array(
                     items = convertSimpleType(
                         parentTypeNames = typeNames,
-                        guessedName = "Items",
-                        schema = schema.items,
+                        guessedName = elementName(),
+                        schema = schema.itemsSchema(),
                         schemaNameEvaluator = schemaNameEvaluator,
                         schemaEmitter = schemaEmitter
                     ),
-                    itemsNullable = schema.items.isNullable(spec, null)
+                    itemsNullable = schema.itemsSchema().isNullable(spec, null)
                 )
             )
 
@@ -564,7 +573,7 @@ class SpecConverter(
                     schema = SpecSchema.Map(
                         items = convertSimpleType(
                             parentTypeNames = typeNames,
-                            guessedName = "Items",
+                            guessedName = elementName(),
                             schema = mapItemsSchema,
                             schemaNameEvaluator = schemaNameEvaluator,
                             schemaEmitter = schemaEmitter
@@ -597,20 +606,26 @@ class SpecConverter(
         typeNames: List<String>,
         schema: Schema<*>
     ): SpecSchema.NamedSpecSchema {
-        schema.shapeVariants()?.let { return convertShapeUnion(typeNames, schema, it) }
         val discriminator: Discriminator? = schema.discriminator
-        val discriminatorPropertyName = schema.sealedDiscriminatorName()!!
+        // fails for a reference that can't be resolved, which the classification treats as an object
+        if (discriminator == null) schema.sealedVariants(spec)?.forEach { it.resolveEffectiveSchema(spec) }
+        schema.shapeVariants(spec)?.let { return convertShapeUnion(typeNames, schema, it) }
+        val discriminatorPropertyName = discriminator?.propertyName ?: Constants.DEFAULT_DISCRIMINATOR
         val children = mutableListOf<SpecSchema.NamedSpecSchema>()
 
-        val types: List<SpecSchema.Ref> = schema.sealedVariants().orEmpty().mapIndexed { index, rawItem ->
-            val item = rawItem.effectiveSchema()
+        val types: List<SpecSchema.Ref> = schema.sealedVariants(spec).orEmpty().mapIndexed { index, rawItem ->
+            val item = rawItem.effectiveSchema(spec)
             if (item.`$ref` != null) {
-                val mappedName = discriminator?.mapping.orEmpty().entries.firstOrNull { (name, ref) ->
-                    ref == item.`$ref`
-                }?.key ?: item.`$ref`.substringAfterLast('/')
-
-                val refTypeNames = item.`$ref`.refAsTypeNames()
-                modelSerialNames[refTypeNames] = mappedName
+                val schemaName = item.`$ref`.substringAfterLast('/')
+                val refTypeNames = item.withoutNullableAlias().`$ref`.refAsTypeNames()
+                if (discriminator == null) {
+                    // a class has one serial name, and the one of a union with a discriminator takes precedence
+                    modelSerialNames.putIfAbsent(refTypeNames, item.defaultSerialName(spec) ?: schemaName)
+                } else {
+                    modelSerialNames[refTypeNames] = discriminator.mapping.orEmpty().entries.firstOrNull { (_, ref) ->
+                        ref == item.`$ref`
+                    }?.key ?: schemaName
+                }
                 modelInterfaces.getOrPut(refTypeNames, ::mutableListOf) += typeNames
                 ignoredProperties.getOrPut(refTypeNames, ::mutableSetOf) += discriminatorPropertyName
 
@@ -619,6 +634,8 @@ class SpecConverter(
                 )
             } else {
                 val childTypeNames = typeNames + "OneOf$index"
+                modelSerialNames[childTypeNames] = item.constantValue(spec, discriminatorPropertyName) ?: childTypeNames.last()
+                modelInterfaces.getOrPut(childTypeNames, ::mutableListOf) += typeNames
                 ignoredProperties.getOrPut(childTypeNames, ::mutableSetOf) += discriminatorPropertyName
                 children += convertNamedSchema(
                     typeNames = childTypeNames,
@@ -644,43 +661,10 @@ class SpecConverter(
         return sealed
     }
 
-    /**
-     * The variants of a `oneOf` without a discriminator that are told apart by JSON shape, each with the shapes it
-     * covers: no shape may be covered by two variants. Returns `null` for any other `oneOf`, which stays a sealed type.
-     */
-    private fun Schema<*>.shapeVariants(): List<Pair<Set<SpecSchema.ShapeUnion.Shape>, Schema<*>>>? {
-        if (discriminator != null || oneOf.isNullOrEmpty()) return null
-        val variants = sealedVariants()?.map { variant ->
-            val path: MutableSet<Schema<*>> = Collections.newSetFromMap(IdentityHashMap())
-            path += this
-            (variant.jsonShapes(path) ?: return null) to variant
-        } ?: return null
-        val shapes = variants.flatMap { it.first }
-        if (shapes.distinct().size != shapes.size) return null
-        if (shapes.all { it == SpecSchema.ShapeUnion.Shape.Object }) return null
-        return variants
-    }
-
-    /**
-     * The JSON shapes a value of this schema can take, or `null` when unknown or when the schema refers back to
-     * a schema in [path].
-     */
-    private fun Schema<*>.jsonShapes(path: MutableSet<Schema<*>>): Set<SpecSchema.ShapeUnion.Shape>? {
-        val effective = effectiveSchema()
-        if (!path.add(effective)) return null
-        val shapes = when (effective.getSpecType()) {
-            SpecSchemaType.Ref -> effective.resolveRef(spec)?.jsonShapes(path)
-            SpecSchemaType.Array -> setOf(SpecSchema.ShapeUnion.Shape.Array)
-            is SpecSchemaType.Primitive, SpecSchemaType.Enum -> setOf(SpecSchema.ShapeUnion.Shape.Primitive)
-            SpecSchemaType.Object, SpecSchemaType.Map -> setOf(SpecSchema.ShapeUnion.Shape.Object)
-            SpecSchemaType.Sealed -> effective.sealedVariants().orEmpty().flatMapTo(mutableSetOf()) { variant ->
-                variant.jsonShapes(path) ?: return null
-            }
-
-            SpecSchemaType.Raw -> null
-        }
-        path -= effective
-        return shapes
+    // A component that only adds `null` to a referenced schema generates a typealias, which can't implement a sealed type.
+    private fun Schema<*>.withoutNullableAlias(): Schema<*> {
+        val target = spec.findSchema(`$ref`)?.takeIf { it.singleNonNullVariant(spec) != null } ?: return this
+        return target.effectiveSchema(spec).takeIf { it.`$ref` != null } ?: this
     }
 
     private fun convertShapeUnion(
@@ -725,7 +709,7 @@ class SpecConverter(
             SpecProperty(
                 name = propertyName.asFieldName(),
                 rawName = propertyName,
-                deprecated = propertySchema.deprecated ?: propertySchema.effectiveSchema().deprecated ?: false,
+                deprecated = propertySchema.deprecated ?: propertySchema.effectiveSchema(spec).deprecated ?: false,
                 nullable = propertySchema.isNullable(
                     spec = spec,
                     required = propertyName in requiredNames
@@ -737,7 +721,7 @@ class SpecConverter(
                     schemaNameEvaluator = { it },
                     schemaEmitter = { children += it }
                 ),
-                description = propertySchema.fullDescription() ?: propertySchema.effectiveSchema().fullDescription()
+                description = propertySchema.fullDescription() ?: propertySchema.effectiveSchema(spec).fullDescription()
             )
         }
         val additionalProperties = schema.resolveAdditionalProperties(spec)?.let { valueSchema ->
@@ -788,8 +772,9 @@ class SpecConverter(
         schemaNameEvaluator: SchemaNameEvaluator,
         schemaEmitter: SchemaEmitter
     ): SpecSchema.SimpleType {
-        val effective = schema.effectiveSchema()
-        return when (val type = effective.getSpecType()) {
+        val effective = schema.mergedEffectiveSchema(spec)
+        inlineTypeNames[effective]?.let { return SpecSchema.Ref(typeNames = it) }
+        return when (val type = effective.getSpecType(spec)) {
             SpecSchemaType.Raw -> SpecSchema.AnyComplex
 
             SpecSchemaType.Ref -> SpecSchema.Ref(
@@ -803,12 +788,12 @@ class SpecConverter(
             SpecSchemaType.Array -> SpecSchema.Array(
                 items = convertSimpleType(
                     parentTypeNames = parentTypeNames,
-                    guessedName = guessedName + "Item",
-                    schema = effective.items,
+                    guessedName = elementName(guessedName),
+                    schema = effective.itemsSchema(),
                     schemaNameEvaluator = schemaNameEvaluator,
                     schemaEmitter = schemaEmitter
                 ),
-                itemsNullable = effective.items.isNullable(spec, null)
+                itemsNullable = effective.itemsSchema().isNullable(spec, null)
             )
 
             SpecSchemaType.Map -> {
@@ -816,7 +801,7 @@ class SpecConverter(
                 SpecSchema.Map(
                     items = convertSimpleType(
                         parentTypeNames = parentTypeNames,
-                        guessedName = guessedName + "Item",
+                        guessedName = elementName(guessedName),
                         schema = mapItemsSchema,
                         schemaNameEvaluator = schemaNameEvaluator,
                         schemaEmitter = schemaEmitter
@@ -841,10 +826,12 @@ class SpecConverter(
 
             SpecSchemaType.Object -> {
                 val typeNames = schemaNameEvaluator(parentTypeNames + guessedName)
+                inlineTypeNames[effective] = typeNames
                 val innerObject = convertObject(
                     typeNames = typeNames,
                     schema = effective
                 )
+                inlineTypeNames -= effective
                 schemaEmitter(innerObject)
                 SpecSchema.Ref(
                     typeNames = typeNames
@@ -853,10 +840,12 @@ class SpecConverter(
 
             SpecSchemaType.Sealed -> {
                 val typeNames = schemaNameEvaluator(parentTypeNames + guessedName)
+                inlineTypeNames[effective] = typeNames
                 val innerObject = convertSealed(
                     typeNames = typeNames,
                     schema = effective
                 )
+                inlineTypeNames -= effective
                 schemaEmitter(innerObject)
                 SpecSchema.Ref(
                     typeNames = typeNames
@@ -865,13 +854,23 @@ class SpecConverter(
         }
     }
 
+    /** Values that share a constant name are told apart by the codes of their leading symbols (`-name` is `U002D_NAME`) or a trailing underscore. */
     private fun convertEnumConstants(enum: List<*>): List<SpecSchema.Enum.Constant> {
-        return enum.map {
-            SpecSchema.Enum.Constant(
-                value = it.toString(),
-                name = it.toString().asConstantName()
-            )
+        val symbols = enum.filterNotNull().map { it.toString() }.associateWith { value ->
+            value.takeWhile { it !in 'a'..'z' && it !in 'A'..'Z' && it !in '0'..'9' }
         }
+        val names = mutableMapOf<String, String>()
+        // the value with the fewest leading symbols keeps the plain name, regardless of the order in the spec
+        symbols.entries.sortedBy { it.value.length }.forEach { (value, prefix) ->
+            val plainName = value.asConstantName()
+            val name = if (plainName in names.values && prefix.isNotEmpty() && prefix != value) {
+                prefix.asConstantName() + "_" + plainName.removePrefix("_")
+            } else {
+                plainName
+            }
+            names[value] = name.distinctFrom(names.values)
+        }
+        return symbols.keys.map { SpecSchema.Enum.Constant(value = it, name = names.getValue(it)) }
     }
 
     companion object {
