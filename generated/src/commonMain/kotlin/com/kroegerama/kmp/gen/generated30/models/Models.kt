@@ -494,6 +494,49 @@ public sealed interface StringOrStringArray {
 }
 
 /**
+ * allOf of primitives -> the shared or wider primitive type, not a class without properties
+ *
+ * @param sameType pattern and length limit on one string -> String
+ * @param integerLimits -> Long
+ * @param mixed members of different types -> raw JSON
+ * @param withObjectMember a member that is not a primitive keeps the object
+ */
+@Serializable
+@Immutable
+public data class ScalarAllOf(
+  /**
+   * pattern and length limit on one string -> String
+   */
+  @SerialName("sameType")
+  public val sameType: String? = null,
+  /**
+   * -> Long
+   */
+  @SerialName("integerLimits")
+  public val integerLimits: Long? = null,
+  /**
+   * members of different types -> raw JSON
+   */
+  @SerialName("mixed")
+  public val mixed: JsonElement? = null,
+  /**
+   * a member that is not a primitive keeps the object
+   */
+  @SerialName("withObjectMember")
+  public val withObjectMember: WithObjectMember? = null,
+) {
+  /**
+   * a member that is not a primitive keeps the object
+   */
+  @Serializable
+  @Immutable
+  public data class WithObjectMember(
+    @SerialName("extra")
+    public val extra: String? = null,
+  )
+}
+
+/**
  * anyOf with an array or primitive variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
  *
  * @param booleanOrObject a boolean next to an object -> shape union
