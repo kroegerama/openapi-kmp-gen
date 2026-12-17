@@ -66,7 +66,7 @@ internal fun Schema<*>.getSpecType(spec: ClassifiedSpec, path: ClassifiedSpec.Pa
         singleNonNullVariant(spec) != null -> SpecSchemaType.Object
         sealedVariants(spec) != null -> spec.types.getOrCompute(this, path) { sealedType(spec, path) }
         anyOf.orEmpty().any { !it.isNullVariant(spec) } -> spec.types.getOrCompute(this, path) { anyOfType(spec, path) }
-        !allOf.isNullOrEmpty() -> SpecSchemaType.Object
+        !allOf.isNullOrEmpty() -> allOfPrimitiveType(spec, path) ?: SpecSchemaType.Object
         !properties.isNullOrEmpty() -> SpecSchemaType.Object
         hasAdditionalProperties() -> SpecSchemaType.Map
         else -> SpecSchemaType.Raw
@@ -161,6 +161,18 @@ private fun primitiveUnionType(variants: List<Schema<*>>, types: List<SpecSchema
     types.distinct().singleOrNull()?.takeIf { it is SpecSchemaType.Primitive }?.let { return it }
     val primitiveTypes = variants.zip(types).flatMap { (variant, type) -> variant.primitiveTypes(type) ?: return SpecSchemaType.Raw }
     return widerPrimitiveType(primitiveTypes)?.let { SpecSchemaType.Primitive(it) } ?: SpecSchemaType.Raw
+}
+
+/**
+ * The shared or wider type of an `allOf` whose members are all primitives or enums, such as a pattern and a length limit on one string, or `null`
+ * when a member declares anything else. Without this, such an `allOf` becomes a class with no properties.
+ */
+private fun Schema<*>.allOfPrimitiveType(spec: ClassifiedSpec, path: ClassifiedSpec.Path): SpecSchemaType? {
+    if (!properties.isNullOrEmpty() || hasAdditionalProperties()) return null
+    val members = resolveVariants(allOf, spec, path)
+    if (members.isEmpty()) return null
+    val types = members.map { it.getSpecType(spec, path + this) }
+    return primitiveUnionType(members, types)
 }
 
 private fun SpecSchemaType.isPrimitiveOrEnum(): Boolean = this is SpecSchemaType.Primitive || this == SpecSchemaType.Enum

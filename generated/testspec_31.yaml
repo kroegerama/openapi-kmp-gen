@@ -1826,6 +1826,36 @@ components:
           items:
             type: string
       description: anyOf of a string and an array of strings -> shape union
+    ScalarAllOf:
+      type: object
+      description: allOf of primitives -> the shared or wider primitive type, not a class without properties
+      properties:
+        sameType:
+          allOf:
+            - type: string
+              pattern: '^[A-Za-z0-9]+$'
+            - type: string
+              minLength: 1
+          description: pattern and length limit on one string -> String
+        integerLimits:
+          allOf:
+            - type: integer
+            - type: integer
+              minimum: 0
+          description: -> Long
+        mixed:
+          allOf:
+            - type: string
+            - type: integer
+          description: members of different types -> raw JSON
+        withObjectMember:
+          allOf:
+            - type: string
+            - type: object
+              properties:
+                extra:
+                  type: string
+          description: a member that is not a primitive keeps the object
     NonObjectAnyOf:
       type: object
       description: anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
