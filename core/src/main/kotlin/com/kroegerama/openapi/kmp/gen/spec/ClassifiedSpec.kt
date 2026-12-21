@@ -21,13 +21,13 @@ internal class ClassifiedSpec(val openAPI: OpenAPI) {
 
     fun findSchema(ref: String): Schema<*>? = openAPI.components?.schemas?.get(ref.substringAfterLast('/'))
 
-    /** The `oneOf` and `anyOf` schemas that are already being classified. */
+    /** The `oneOf`, `anyOf` and `allOf` schemas that are already being classified. */
     inner class Path(private val unions: BitSet) {
 
         operator fun plus(union: Schema<*>): Path = Path(unions.copy().apply { set(indexOf(union)) })
 
         operator fun contains(schema: Schema<*>): Boolean {
-            if (schema.oneOf == null && schema.anyOf == null) return false
+            if (schema.oneOf == null && schema.anyOf == null && schema.allOf == null) return false
             val index = indexOf(schema)
             checkedUnions.set(index)
             return unions[index]

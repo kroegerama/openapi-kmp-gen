@@ -66,7 +66,7 @@ internal fun Schema<*>.getSpecType(spec: ClassifiedSpec, path: ClassifiedSpec.Pa
         singleNonNullVariant(spec) != null -> SpecSchemaType.Object
         sealedVariants(spec) != null -> spec.types.getOrCompute(this, path) { sealedType(spec, path) }
         anyOf.orEmpty().any { !it.isNullVariant(spec) } -> spec.types.getOrCompute(this, path) { anyOfType(spec, path) }
-        !allOf.isNullOrEmpty() -> allOfPrimitiveType(spec, path) ?: SpecSchemaType.Object
+        !allOf.isNullOrEmpty() -> spec.types.getOrCompute(this, path) { allOfPrimitiveType(spec, path) ?: SpecSchemaType.Object }
         !properties.isNullOrEmpty() -> SpecSchemaType.Object
         hasAdditionalProperties() -> SpecSchemaType.Map
         else -> SpecSchemaType.Raw
@@ -164,16 +164,48 @@ private fun primitiveUnionType(variants: List<Schema<*>>, types: List<SpecSchema
 }
 
 /**
- * The shared or wider type of an `allOf` whose members are all primitives or enums, such as a pattern and a length limit on one string, or `null`
- * when a member declares anything else. Without this, such an `allOf` becomes a class with no properties.
+ * The most specific type of an `allOf` whose members are all primitives or enums, such as a pattern and a length limit on one string, or `null`
+ * when a member declares anything else. Members of different type families, two formats, two enums or a format and an enum make it raw JSON.
  */
 private fun Schema<*>.allOfPrimitiveType(spec: ClassifiedSpec, path: ClassifiedSpec.Path): SpecSchemaType? {
     if (!properties.isNullOrEmpty() || hasAdditionalProperties()) return null
     val members = resolveVariants(allOf, spec, path)
     if (members.isEmpty()) return null
-    val types = members.map { it.getSpecType(spec, path + this) }
-    return primitiveUnionType(members, types)
+    val innerPath = path + this
+    val types = members.map { member -> member.getSpecType(spec, innerPath).takeIf { it.isPrimitiveOrEnum() } ?: return null }
+    // a member enum becomes its string type, because the allOf can't refer to the class of the enum
+    val enums = members.zip(types).filter { (_, type) -> type == SpecSchemaType.Enum }.map { (member, _) -> member.enum.filterNotNull().toSet() }
+    if (enums.distinct().size > 1) return SpecSchemaType.Raw
+    val primitives = types.map { (it as? SpecSchemaType.Primitive)?.type ?: SpecPrimitiveType.String }
+    val narrowest = primitives.firstOrNull { candidate -> primitives.all { it.covers(candidate) } } ?: return SpecSchemaType.Raw
+    if (enums.isNotEmpty() && narrowest != SpecPrimitiveType.String) return SpecSchemaType.Raw
+    return SpecSchemaType.Primitive(narrowest)
 }
+
+/** Whether every value of [narrow] is also a value of this type: a string covers its formats, a number covers integers. */
+private fun SpecPrimitiveType.covers(narrow: SpecPrimitiveType): Boolean = this == narrow || when (this) {
+    SpecPrimitiveType.String -> narrow in stringFormats
+    SpecPrimitiveType.Double -> narrow == SpecPrimitiveType.Float || narrow in integerTypes
+    SpecPrimitiveType.Float, SpecPrimitiveType.Int64 -> narrow in integerTypes
+    else -> false
+}
+
+private val stringFormats = setOf(
+    SpecPrimitiveType.Date,
+    SpecPrimitiveType.Time,
+    SpecPrimitiveType.DateTime,
+    SpecPrimitiveType.Duration,
+    SpecPrimitiveType.Base64,
+    SpecPrimitiveType.UUID,
+    SpecPrimitiveType.Binary
+)
+
+private val integerTypes = setOf(
+    SpecPrimitiveType.Int32,
+    SpecPrimitiveType.Int64,
+    SpecPrimitiveType.EpochSeconds,
+    SpecPrimitiveType.EpochMilliseconds
+)
 
 private fun SpecSchemaType.isPrimitiveOrEnum(): Boolean = this is SpecSchemaType.Primitive || this == SpecSchemaType.Enum
 

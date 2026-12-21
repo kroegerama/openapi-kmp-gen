@@ -92,7 +92,7 @@ internal fun Schema<*>.resolveWrappers(spec: ClassifiedSpec, allowUnresolvable: 
 
 /**
  * Whether a value described by this schema may be `null`. An explicit `nullable` attribute wins, otherwise `null` in the type list
- * or `enum` or a nullable `oneOf`/`anyOf` variant makes it nullable, directly or in a referenced/wrapped schema.
+ * or `enum`, a nullable `oneOf`/`anyOf` variant or only nullable `allOf` members make it nullable, directly or in a referenced/wrapped schema.
  *
  * @param spec the spec that contains the referenced schemas
  * @param required whether the value is required, `false` makes it nullable unless `nullable` is set explicitly
@@ -105,15 +105,21 @@ internal fun Schema<*>.isNullable(spec: ClassifiedSpec, required: Boolean?): Boo
 }
 
 private fun Schema<*>.isIntrinsicallyNullable(spec: ClassifiedSpec): Boolean {
-    val visited: MutableSet<Schema<*>> = Collections.newSetFromMap(IdentityHashMap())
+    // a schema that is still being evaluated counts as non-nullable, which ends reference cycles
+    val results: MutableMap<Schema<*>, Boolean> = IdentityHashMap()
 
     fun Schema<*>.inner(): Boolean {
-        if (!visited.add(this)) return false
-        if (nullable == true || isNullType() || types?.contains("null") == true) return true
-        if (enum.orEmpty().any { it == null }) return true
-        if (oneOf.orEmpty().any { it.inner() } || anyOf.orEmpty().any { it.inner() }) return true
-        val wrapped = resolveRef(spec) ?: effectiveSchema(spec)
-        return wrapped.inner()
+        results[this]?.let { return it }
+        results[this] = false
+        val result = when {
+            nullable == true || isNullType() || types?.contains("null") == true -> true
+            enum.orEmpty().any { it == null } -> true
+            oneOf.orEmpty().any { it.inner() } || anyOf.orEmpty().any { it.inner() } -> true
+            type == null && types.isNullOrEmpty() && !allOf.isNullOrEmpty() && allOf.all { it.inner() } -> true
+            else -> (resolveRef(spec) ?: effectiveSchema(spec)).inner()
+        }
+        results[this] = result
+        return result
     }
 
     return inner()
