@@ -481,6 +481,12 @@ paths:
                       items:
                         type: string
                         format: binary
+                limitedFile:
+                  allOf:
+                    - type: string
+                      format: binary
+                    - type: string
+                      maxLength: 10
       responses:
         204:
           description: anyOf with a binary variant -> file part, other anyOf -> value part
@@ -1745,7 +1751,7 @@ components:
               type: [ string, 'null' ]
             models:
               type: array
-              items: {}
+              items: { }
       description: anyOf variants that all narrow properties declared after the anyOf -> non-null String and list of FooData
     AnyOfTwice:
       allOf:
@@ -1826,6 +1832,145 @@ components:
           items:
             type: string
       description: anyOf of a string and an array of strings -> shape union
+    ScalarAllOf:
+      type: object
+      description: allOf of primitives -> the most specific primitive type, not a class without properties
+      properties:
+        sameType:
+          allOf:
+            - type: string
+              pattern: '^[A-Za-z0-9]+$'
+            - type: string
+              minLength: 1
+          description: pattern and length limit on one string -> String
+        integerLimits:
+          allOf:
+            - type: integer
+            - type: integer
+              minimum: 0
+          description: -> Long
+        mixed:
+          allOf:
+            - type: string
+            - type: integer
+          description: members of different types -> raw JSON
+        dateTimeWithPattern:
+          allOf:
+            - type: string
+              format: date-time
+            - type: string
+              pattern: '^\d{4}-'
+          description: a format next to a plain string -> the type of the format
+        integerAndNumber:
+          allOf:
+            - type: integer
+            - type: number
+              minimum: 0
+          description: an integer next to a number -> Long
+        binaryWithLength:
+          allOf:
+            - type: string
+              format: binary
+            - type: string
+              maxLength: 10
+          description: binary next to a plain string -> binary
+        refEnumAndString:
+          allOf:
+            - $ref: '#/components/schemas/ModelIds'
+            - type: string
+          description: an enum next to a plain string -> String
+        inheritedObject:
+          allOf:
+            - $ref: '#/components/schemas/ScalarAllOfParent'
+            - type: object
+              properties:
+                extra:
+                  type: string
+          description: a member that is not a primitive keeps the object
+    ScalarAllOfParent:
+      type: object
+      properties:
+        name:
+          type: string
+    ScalarAllOfNullable:
+      type: object
+      required: [ code, diamond, child ]
+      properties:
+        code:
+          allOf:
+            - type: [ string, 'null' ]
+            - type: [ string, 'null' ]
+              pattern: '^[A-Z]+$'
+          description: required, but every member allows null -> String?
+        diamond:
+          allOf:
+            - $ref: '#/components/schemas/ScalarAllOfNullableBranchA'
+            - $ref: '#/components/schemas/ScalarAllOfNullableBranchB'
+          description: two members that share a nullable member -> String?
+        child:
+          $ref: '#/components/schemas/ScalarAllOfNullableChild'
+    ScalarAllOfNullableBranchA:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfNullableLeaf'
+        - type: [ string, 'null' ]
+          minLength: 1
+    ScalarAllOfNullableBranchB:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfNullableLeaf'
+        - type: [ string, 'null' ]
+          maxLength: 10
+    ScalarAllOfNullableLeaf:
+      type: [ string, 'null' ]
+    ScalarAllOfNullableParent:
+      type: [ object, 'null' ]
+      properties:
+        name:
+          type: string
+    ScalarAllOfNullableChild:
+      type: object
+      description: declares its own object type, so a nullable parent leaves it non-nullable
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfNullableParent'
+      properties:
+        extra:
+          type: string
+    ScalarAllOfCycleA:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfCycleB'
+        - type: string
+      description: allOf cycle without properties -> String
+    ScalarAllOfCycleB:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfCycleA'
+        - type: string
+      description: allOf cycle without properties -> String
+    ScalarAllOfDeep:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfDeep1A'
+        - $ref: '#/components/schemas/ScalarAllOfDeep1B'
+      description: allOf with two parents per level -> String
+    ScalarAllOfDeep1A:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfDeep2A'
+        - $ref: '#/components/schemas/ScalarAllOfDeep2B'
+    ScalarAllOfDeep1B:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfDeep2A'
+        - $ref: '#/components/schemas/ScalarAllOfDeep2B'
+    ScalarAllOfDeep2A:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfDeep3A'
+        - $ref: '#/components/schemas/ScalarAllOfDeep3B'
+    ScalarAllOfDeep2B:
+      allOf:
+        - $ref: '#/components/schemas/ScalarAllOfDeep3A'
+        - $ref: '#/components/schemas/ScalarAllOfDeep3B'
+    ScalarAllOfDeep3A:
+      type: string
+      minLength: 1
+    ScalarAllOfDeep3B:
+      type: string
+      maxLength: 10
     NonObjectAnyOf:
       type: object
       description: anyOf with an array, primitive or free-form variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
@@ -1834,7 +1979,7 @@ components:
           anyOf:
             - type: string
             - type: string
-              enum: [auto]
+              enum: [ auto ]
         sameTypeNullable:
           anyOf:
             - type: integer
@@ -1866,18 +2011,18 @@ components:
           description: a variant that allows several types -> raw JSON
         anyValue:
           anyOf:
-            - {}
+            - { }
             - type: string
         objectOrArray:
           anyOf:
             - type: object
               patternProperties:
-                ^(.*)$: {}
+                ^(.*)$: { }
             - type: array
               items:
                 type: object
                 patternProperties:
-                  ^(.*)$: {}
+                  ^(.*)$: { }
         objectWithPropertiesOrArray:
           anyOf:
             - type: array

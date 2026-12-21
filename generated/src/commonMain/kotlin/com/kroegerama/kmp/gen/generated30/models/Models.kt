@@ -494,6 +494,122 @@ public sealed interface StringOrStringArray {
 }
 
 /**
+ * allOf of primitives -> the most specific primitive type, not a class without properties
+ *
+ * @param sameType pattern and length limit on one string -> String
+ * @param integerLimits -> Long
+ * @param mixed members of different types -> raw JSON
+ * @param dateTimeWithPattern a format next to a plain string -> the type of the format
+ * @param integerAndNumber an integer next to a number -> Long
+ * @param binaryWithLength binary next to a plain string -> binary
+ * @param refEnumAndString an enum next to a plain string -> String
+ * @param inheritedObject a member that is not a primitive keeps the object
+ */
+@Serializable
+@Immutable
+public data class ScalarAllOf(
+  /**
+   * pattern and length limit on one string -> String
+   */
+  @SerialName("sameType")
+  public val sameType: String? = null,
+  /**
+   * -> Long
+   */
+  @SerialName("integerLimits")
+  public val integerLimits: Long? = null,
+  /**
+   * members of different types -> raw JSON
+   */
+  @SerialName("mixed")
+  public val mixed: JsonElement? = null,
+  /**
+   * a format next to a plain string -> the type of the format
+   */
+  @SerialName("dateTimeWithPattern")
+  public val dateTimeWithPattern: SerializableISO8601Instant? = null,
+  /**
+   * an integer next to a number -> Long
+   */
+  @SerialName("integerAndNumber")
+  public val integerAndNumber: Long? = null,
+  /**
+   * binary next to a plain string -> binary
+   */
+  @SerialName("binaryWithLength")
+  public val binaryWithLength: String? = null,
+  /**
+   * an enum next to a plain string -> String
+   */
+  @SerialName("refEnumAndString")
+  public val refEnumAndString: String? = null,
+  /**
+   * a member that is not a primitive keeps the object
+   */
+  @SerialName("inheritedObject")
+  public val inheritedObject: InheritedObject? = null,
+) {
+  /**
+   * a member that is not a primitive keeps the object
+   */
+  @Serializable
+  @Immutable
+  public data class InheritedObject(
+    @SerialName("name")
+    public val name: String? = null,
+    @SerialName("extra")
+    public val extra: String? = null,
+  )
+}
+
+@Serializable
+@Immutable
+public data class ScalarAllOfParent(
+  @SerialName("name")
+  public val name: String? = null,
+)
+
+/**
+ * @param code required, but every member allows null -> String?
+ * @param diamond two members that share a nullable member -> String?
+ */
+@Serializable
+@Immutable
+public data class ScalarAllOfNullable(
+  /**
+   * required, but every member allows null -> String?
+   */
+  @SerialName("code")
+  public val code: String? = null,
+  /**
+   * two members that share a nullable member -> String?
+   */
+  @SerialName("diamond")
+  public val diamond: String? = null,
+  @SerialName("child")
+  public val child: ScalarAllOfNullableChild,
+)
+
+@Serializable
+@Immutable
+public data class ScalarAllOfNullableParent(
+  @SerialName("name")
+  public val name: String? = null,
+)
+
+/**
+ * declares its own object type, so a nullable parent leaves it non-nullable
+ */
+@Serializable
+@Immutable
+public data class ScalarAllOfNullableChild(
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("extra")
+  public val extra: String? = null,
+)
+
+/**
  * anyOf with an array or primitive variant -> the shared or wider primitive type, a shape union when each variant has its own JSON shape, or raw JSON
  *
  * @param booleanOrObject a boolean next to an object -> shape union
@@ -1464,6 +1580,8 @@ public data class MultipartUnionRequest(
   public val `value`: JsonElement,
   @SerialName("image")
   public val image: JsonElement,
+  @SerialName("limitedFile")
+  public val limitedFile: String? = null,
 )
 
 @Serializable
@@ -1568,6 +1686,39 @@ public typealias Id = String
  * array typealias
  */
 public typealias Names = List<String>
+
+public typealias ScalarAllOfNullableBranchA = String?
+
+public typealias ScalarAllOfNullableBranchB = String?
+
+public typealias ScalarAllOfNullableLeaf = String?
+
+/**
+ * allOf cycle without properties -> String
+ */
+public typealias ScalarAllOfCycleA = String
+
+/**
+ * allOf cycle without properties -> String
+ */
+public typealias ScalarAllOfCycleB = String
+
+/**
+ * allOf with two parents per level -> String
+ */
+public typealias ScalarAllOfDeep = String
+
+public typealias ScalarAllOfDeep1A = String
+
+public typealias ScalarAllOfDeep1B = String
+
+public typealias ScalarAllOfDeep2A = String
+
+public typealias ScalarAllOfDeep2B = String
+
+public typealias ScalarAllOfDeep3A = String
+
+public typealias ScalarAllOfDeep3B = String
 
 /**
  * anyOf of a model and an enum with only null -> nullable typealias

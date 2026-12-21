@@ -433,6 +433,7 @@ public object DefaultApi {
   public suspend fun multipartUnion(
     `value`: JsonElement,
     image: FilePart,
+    limitedFile: FilePart? = null,
     decorator: HttpRequestBuilder.() -> Unit = {},
   ): Either<CallException, HttpCallResponse<Unit>> = Api.client.eitherRequest {
     this.method = HttpMethod.parse("POST")
@@ -442,6 +443,7 @@ public object DefaultApi {
     setBody(MultiPartFormDataContent(formData {
       appendSerializedPart(name = "value", value = `value`, json = Api.json)
       appendFilePart(name = "image", value = image, defaultContentType = ContentType.parse("application/octet-stream"))
+      appendFilePart(name = "limitedFile", value = limitedFile, defaultContentType = ContentType.parse("application/octet-stream"))
     }))
     decorator()
   }
