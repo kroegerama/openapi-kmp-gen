@@ -13,12 +13,28 @@
 package com.kroegerama.kmp.gen.generated31.models
 
 import androidx.compose.runtime.Immutable
-import com.kroegerama.openapi.kmp.gen.companion.AdditionalPropertiesSerializer
-import com.kroegerama.openapi.kmp.gen.companion.SerializableBase64
-import com.kroegerama.openapi.kmp.gen.companion.SerializableEpochMilliseconds
-import com.kroegerama.openapi.kmp.gen.companion.SerializableEpochSeconds
-import com.kroegerama.openapi.kmp.gen.companion.SerializableISO8601Instant
-import com.kroegerama.openapi.kmp.gen.companion.ShapeUnionSerializer
+import com.kroegerama.openapi.kmp.gen.`companion`.AdditionalPropertiesSerializer
+import com.kroegerama.openapi.kmp.gen.`companion`.SerializableBase64
+import com.kroegerama.openapi.kmp.gen.`companion`.SerializableEpochMilliseconds
+import com.kroegerama.openapi.kmp.gen.`companion`.SerializableEpochSeconds
+import com.kroegerama.openapi.kmp.gen.`companion`.SerializableISO8601Instant
+import com.kroegerama.openapi.kmp.gen.`companion`.ShapeUnionSerializer
+import kotlin.Boolean
+import kotlin.Deprecated
+import kotlin.Double
+import kotlin.Float
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.Suppress
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlin.collections.emptyList
+import kotlin.collections.emptyMap
+import kotlin.collections.setOf
+import kotlin.jvm.JvmInline
+import kotlin.time.Duration
+import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.KeepGeneratedSerializer
@@ -27,36 +43,33 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonClassDiscriminator
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlin.jvm.JvmInline
-import kotlin.time.Duration
-import kotlin.uuid.Uuid
 
 @Serializable
 @Immutable
 public data class NotFound(
-    @SerialName("id")
-    public val id: String? = null,
+  @SerialName("id")
+  public val id: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class SharedRowsItems(
-    @SerialName("id")
-    public val id: String? = null,
+  @SerialName("id")
+  public val id: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class SharedGroupsItems(
-    @SerialName("id")
-    public val id: String? = null,
+  @SerialName("id")
+  public val id: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class SharedBodyModel(
-    @SerialName("name")
-    public val name: String? = null,
+  @SerialName("name")
+  public val name: String? = null,
 )
 
 /**
@@ -76,74 +89,74 @@ public data class SharedBodyModel(
 @Serializable
 @Immutable
 public data class NullableAttrTest(
-    /**
-     * required -> not null
-     */
-    @SerialName("attr1")
-    public val attr1: Photo,
-    /**
-     * required allOf -> not null
-     */
-    @SerialName("attr2")
-    public val attr2: Photo,
-    /**
-     * has null type -> nullable
-     */
-    @SerialName("attr3")
-    public val attr3: Photo? = null,
-    /**
-     * required oneOf with null type -> nullable
-     */
-    @SerialName("attr4")
-    public val attr4: Photo? = null,
-    /**
-     * required oneOf with null type and primitive -> nullable String
-     */
-    @SerialName("attr5")
-    public val attr5: String? = null,
-    /**
-     * required oneOf with null type and inline object -> nullable generated class
-     */
-    @SerialName("attr6")
-    public val attr6: Attr6? = null,
-    /**
-     * required oneOf with null type around single allOf -> nullable
-     */
-    @SerialName("attr7")
-    public val attr7: Photo? = null,
-    /**
-     * required with null in type list -> nullable
-     */
-    @SerialName("attr8")
-    public val attr8: String? = null,
-    /**
-     * required array with nullable items via oneOf
-     */
-    @SerialName("attr9")
-    public val attr9: List<Photo?> = emptyList(),
-    /**
-     * required ref to intrinsically nullable named schema -> nullable
-     */
-    @SerialName("attr10")
-    public val attr10: NullableInlineObject? = null,
-    /**
-     * required ref to nullable schema with merged properties -> nullable
-     */
-    @SerialName("attr11")
-    public val attr11: NullableExtendedPhoto? = null,
-    /**
-     * deprecated oneOf variant -> deprecated nullable property
-     */
-    @SerialName("attr12")
-    @Deprecated("Deprecated via OpenAPI Spec")
-    public val attr12: Photo? = null,
+  /**
+   * required -> not null
+   */
+  @SerialName("attr1")
+  public val attr1: Photo,
+  /**
+   * required allOf -> not null
+   */
+  @SerialName("attr2")
+  public val attr2: Photo,
+  /**
+   * has null type -> nullable
+   */
+  @SerialName("attr3")
+  public val attr3: Photo? = null,
+  /**
+   * required oneOf with null type -> nullable
+   */
+  @SerialName("attr4")
+  public val attr4: Photo? = null,
+  /**
+   * required oneOf with null type and primitive -> nullable String
+   */
+  @SerialName("attr5")
+  public val attr5: String? = null,
+  /**
+   * required oneOf with null type and inline object -> nullable generated class
+   */
+  @SerialName("attr6")
+  public val attr6: Attr6? = null,
+  /**
+   * required oneOf with null type around single allOf -> nullable
+   */
+  @SerialName("attr7")
+  public val attr7: Photo? = null,
+  /**
+   * required with null in type list -> nullable
+   */
+  @SerialName("attr8")
+  public val attr8: String? = null,
+  /**
+   * required array with nullable items via oneOf
+   */
+  @SerialName("attr9")
+  public val attr9: List<Photo?> = emptyList(),
+  /**
+   * required ref to intrinsically nullable named schema -> nullable
+   */
+  @SerialName("attr10")
+  public val attr10: NullableInlineObject? = null,
+  /**
+   * required ref to nullable schema with merged properties -> nullable
+   */
+  @SerialName("attr11")
+  public val attr11: NullableExtendedPhoto? = null,
+  /**
+   * deprecated oneOf variant -> deprecated nullable property
+   */
+  @SerialName("attr12")
+  @Deprecated("Deprecated via OpenAPI Spec")
+  public val attr12: Photo? = null,
 ) {
-    @Serializable
-    @Immutable
-    public data class Attr6(
-        @SerialName("innerAttr")
-        public val innerAttr: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class Attr6(
+    @SerialName("innerAttr")
+    public val innerAttr: String? = null,
+  )
 }
 
 /**
@@ -152,18 +165,18 @@ public data class NullableAttrTest(
 @Serializable
 @Immutable
 public data class NullableExtendedPhoto(
-    @SerialName("albumId")
-    public val albumId: Int? = null,
-    @SerialName("id")
-    public val id: Int? = null,
-    @SerialName("title")
-    public val title: String? = null,
-    @SerialName("url")
-    public val url: String? = null,
-    @SerialName("thumbnailUrl")
-    public val thumbnailUrl: String? = null,
-    @SerialName("siblingAttr")
-    public val siblingAttr: String? = null,
+  @SerialName("albumId")
+  public val albumId: Int? = null,
+  @SerialName("id")
+  public val id: Int? = null,
+  @SerialName("title")
+  public val title: String? = null,
+  @SerialName("url")
+  public val url: String? = null,
+  @SerialName("thumbnailUrl")
+  public val thumbnailUrl: String? = null,
+  @SerialName("siblingAttr")
+  public val siblingAttr: String? = null,
 )
 
 /**
@@ -172,10 +185,10 @@ public data class NullableExtendedPhoto(
 @Serializable
 @Immutable
 public data class MergedRequiredTest(
-    @SerialName("innerRequired")
-    public val innerRequired: String,
-    @SerialName("outerAttr")
-    public val outerAttr: String? = null,
+  @SerialName("innerRequired")
+  public val innerRequired: String,
+  @SerialName("outerAttr")
+  public val outerAttr: String? = null,
 )
 
 /**
@@ -184,8 +197,8 @@ public data class MergedRequiredTest(
 @Serializable
 @Immutable
 public data class NullableInlineObject(
-    @SerialName("value")
-    public val `value`: String? = null,
+  @SerialName("value")
+  public val `value`: String? = null,
 )
 
 /**
@@ -201,56 +214,52 @@ public enum class NullEnum
 @Serializable
 @Immutable
 public data class NullEnumEntries(
-    @SerialName("nullEnum")
-    public val nullEnum: NullEnum? = null,
-    @SerialName("modelOrNullEnum")
-    public val modelOrNullEnum: Photo? = null,
-    @SerialName("enumOrNullEnum")
-    public val enumOrNullEnum: SealedClassType? = null,
-    @SerialName("stringOrModelOrNullEnum")
-    public val stringOrModelOrNullEnum: StringOrModelOrNullEnum? = null,
-    @SerialName("enumWithNull")
-    public val enumWithNull: EnumWithNull? = null,
-    @SerialName("enumItems")
-    public val enumItems: List<EnumItemsItem?> = emptyList(),
+  @SerialName("nullEnum")
+  public val nullEnum: NullEnum? = null,
+  @SerialName("modelOrNullEnum")
+  public val modelOrNullEnum: Photo? = null,
+  @SerialName("enumOrNullEnum")
+  public val enumOrNullEnum: SealedClassType? = null,
+  @SerialName("stringOrModelOrNullEnum")
+  public val stringOrModelOrNullEnum: StringOrModelOrNullEnum? = null,
+  @SerialName("enumWithNull")
+  public val enumWithNull: EnumWithNull? = null,
+  @SerialName("enumItems")
+  public val enumItems: List<EnumItemsItem?> = emptyList(),
 ) {
-    @Serializable(with = StringOrModelOrNullEnum.Serializer::class)
+  @Serializable(with = StringOrModelOrNullEnum.Serializer::class)
+  @Immutable
+  public sealed interface StringOrModelOrNullEnum {
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface StringOrModelOrNullEnum {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: String,
-        ) : StringOrModelOrNullEnum
-
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: Photo,
-        ) : StringOrModelOrNullEnum
-
-        public object Serializer : ShapeUnionSerializer<StringOrModelOrNullEnum>(
-            serialName = "NullEnumEntries.StringOrModelOrNullEnum",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
+    public value class OneOf0(
+      public val `value`: String,
+    ) : StringOrModelOrNullEnum
 
     @Serializable
+    @JvmInline
     @Immutable
-    public enum class EnumWithNull {
-        @SerialName("a")
-        A,
-    }
+    public value class OneOf1(
+      public val `value`: Photo,
+    ) : StringOrModelOrNullEnum
 
-    @Serializable
-    @Immutable
-    public enum class EnumItemsItem {
-        @SerialName("a")
-        A,
-    }
+    public object Serializer : ShapeUnionSerializer<StringOrModelOrNullEnum>(serialName = "NullEnumEntries.StringOrModelOrNullEnum", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  @Serializable
+  @Immutable
+  public enum class EnumWithNull {
+    @SerialName("a")
+    A,
+  }
+
+  @Serializable
+  @Immutable
+  public enum class EnumItemsItem {
+    @SerialName("a")
+    A,
+  }
 }
 
 /**
@@ -259,18 +268,18 @@ public data class NullEnumEntries(
 @Serializable
 @Immutable
 public data class MergedNullableMember(
-    @SerialName("albumId")
-    public val albumId: Int? = null,
-    @SerialName("id")
-    public val id: Int? = null,
-    @SerialName("title")
-    public val title: String? = null,
-    @SerialName("url")
-    public val url: String? = null,
-    @SerialName("thumbnailUrl")
-    public val thumbnailUrl: String? = null,
-    @SerialName("mergedAttr")
-    public val mergedAttr: String? = null,
+  @SerialName("albumId")
+  public val albumId: Int? = null,
+  @SerialName("id")
+  public val id: Int? = null,
+  @SerialName("title")
+  public val title: String? = null,
+  @SerialName("url")
+  public val url: String? = null,
+  @SerialName("thumbnailUrl")
+  public val thumbnailUrl: String? = null,
+  @SerialName("mergedAttr")
+  public val mergedAttr: String? = null,
 )
 
 /**
@@ -279,18 +288,18 @@ public data class MergedNullableMember(
 @Serializable
 @Immutable
 public data class CombinedAnyOf(
-    @SerialName("albumId")
-    public val albumId: Int? = null,
-    @SerialName("id")
-    public val id: Int? = null,
-    @SerialName("title")
-    public val title: String? = null,
-    @SerialName("url")
-    public val url: String? = null,
-    @SerialName("thumbnailUrl")
-    public val thumbnailUrl: String? = null,
-    @SerialName("combinedExtraAttr")
-    public val combinedExtraAttr: String? = null,
+  @SerialName("albumId")
+  public val albumId: Int? = null,
+  @SerialName("id")
+  public val id: Int? = null,
+  @SerialName("title")
+  public val title: String? = null,
+  @SerialName("url")
+  public val url: String? = null,
+  @SerialName("thumbnailUrl")
+  public val thumbnailUrl: String? = null,
+  @SerialName("combinedExtraAttr")
+  public val combinedExtraAttr: String? = null,
 )
 
 /**
@@ -299,12 +308,12 @@ public data class CombinedAnyOf(
 @Serializable
 @Immutable
 public data class AnyOfSharedRequired(
-    @SerialName("id")
-    public val id: String,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("id")
+  public val id: String,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -315,17 +324,17 @@ public data class AnyOfSharedRequired(
 @Serializable
 @Immutable
 public data class AnyOfConflictingProperty(
-    @SerialName("value")
-    public val `value`: JsonElement,
-    /**
-     * name of the list filter
-     */
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("kind")
-    public val kind: String? = null,
-    @SerialName("multipleTypes")
-    public val multipleTypes: JsonElement? = null,
+  @SerialName("value")
+  public val `value`: JsonElement,
+  /**
+   * name of the list filter
+   */
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("kind")
+  public val kind: String? = null,
+  @SerialName("multipleTypes")
+  public val multipleTypes: JsonElement? = null,
 )
 
 /**
@@ -334,18 +343,18 @@ public data class AnyOfConflictingProperty(
 @Serializable
 @Immutable
 public data class AnyOfNestedConflicts(
-    @SerialName("arrayItems")
-    public val arrayItems: JsonElement? = null,
-    @SerialName("nullableItems")
-    public val nullableItems: JsonElement? = null,
-    @SerialName("mapValues")
-    public val mapValues: JsonElement? = null,
-    @SerialName("objectProperty")
-    public val objectProperty: JsonElement? = null,
-    @SerialName("objectRequired")
-    public val objectRequired: JsonElement? = null,
-    @SerialName("union")
-    public val union: JsonElement? = null,
+  @SerialName("arrayItems")
+  public val arrayItems: JsonElement? = null,
+  @SerialName("nullableItems")
+  public val nullableItems: JsonElement? = null,
+  @SerialName("mapValues")
+  public val mapValues: JsonElement? = null,
+  @SerialName("objectProperty")
+  public val objectProperty: JsonElement? = null,
+  @SerialName("objectRequired")
+  public val objectRequired: JsonElement? = null,
+  @SerialName("union")
+  public val union: JsonElement? = null,
 )
 
 /**
@@ -354,35 +363,35 @@ public data class AnyOfNestedConflicts(
 @Serializable
 @Immutable
 public data class AnyOfConflictingUnions(
-    @SerialName("union")
-    public val union: JsonElement? = null,
+  @SerialName("union")
+  public val union: JsonElement? = null,
 )
 
 @Serializable
 @Immutable
 public data class ConflictingUnionA(
-    @SerialName("type")
-    public val type: String? = null,
-    @SerialName("a")
-    public val a: String? = null,
+  @SerialName("type")
+  public val type: String? = null,
+  @SerialName("a")
+  public val a: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class ConflictingUnionB(
-    @SerialName("type")
-    public val type: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("type")
+  public val type: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class ConflictingUnionC(
-    @SerialName("type")
-    public val type: String? = null,
-    @SerialName("c")
-    public val c: String? = null,
+  @SerialName("type")
+  public val type: String? = null,
+  @SerialName("c")
+  public val c: String? = null,
 )
 
 /**
@@ -391,16 +400,16 @@ public data class ConflictingUnionC(
 @Serializable
 @Immutable
 public data class AnyOfEqualTypes(
-    @SerialName("constrainedArray")
-    public val constrainedArray: List<String>? = null,
-    @SerialName("documentedItems")
-    public val documentedItems: List<String>? = null,
-    @SerialName("refOrInline")
-    public val refOrInline: String? = null,
-    @SerialName("flag")
-    public val flag: Boolean? = null,
-    @SerialName("jsonValue")
-    public val jsonValue: JsonValue? = null,
+  @SerialName("constrainedArray")
+  public val constrainedArray: List<String>? = null,
+  @SerialName("documentedItems")
+  public val documentedItems: List<String>? = null,
+  @SerialName("refOrInline")
+  public val refOrInline: String? = null,
+  @SerialName("flag")
+  public val flag: Boolean? = null,
+  @SerialName("jsonValue")
+  public val jsonValue: JsonValue? = null,
 )
 
 /**
@@ -409,22 +418,22 @@ public data class AnyOfEqualTypes(
 @Serializable
 @Immutable
 public data class AnyOfWidenedTypes(
-    @SerialName("stringOrEnum")
-    public val stringOrEnum: String? = null,
-    @SerialName("differentEnums")
-    public val differentEnums: String? = null,
-    @SerialName("uuidOrString")
-    public val uuidOrString: String? = null,
-    @SerialName("integerOrInt32")
-    public val integerOrInt32: Long? = null,
-    @SerialName("numberOrInteger")
-    public val numberOrInteger: Double? = null,
-    @SerialName("stringOrUntypedEnum")
-    public val stringOrUntypedEnum: String? = null,
-    @SerialName("stringOrConst")
-    public val stringOrConst: String? = null,
-    @SerialName("enumOrConst")
-    public val enumOrConst: String? = null,
+  @SerialName("stringOrEnum")
+  public val stringOrEnum: String? = null,
+  @SerialName("differentEnums")
+  public val differentEnums: String? = null,
+  @SerialName("uuidOrString")
+  public val uuidOrString: String? = null,
+  @SerialName("integerOrInt32")
+  public val integerOrInt32: Long? = null,
+  @SerialName("numberOrInteger")
+  public val numberOrInteger: Double? = null,
+  @SerialName("stringOrUntypedEnum")
+  public val stringOrUntypedEnum: String? = null,
+  @SerialName("stringOrConst")
+  public val stringOrConst: String? = null,
+  @SerialName("enumOrConst")
+  public val enumOrConst: String? = null,
 )
 
 /**
@@ -436,42 +445,41 @@ public data class AnyOfWidenedTypes(
 @Serializable
 @Immutable
 public data class AnyOfNullableInOneVariant(
-    /**
-     * documented and deprecated in the non-null variant
-     */
-    @SerialName("string")
-    @Deprecated("Deprecated via OpenAPI Spec")
-    public val string: String? = null,
-    @SerialName("array")
-    public val array: List<String>? = null,
-    @SerialName("map")
-    public val map: Map<String, String>? = null,
-    /**
-     * documented next to the reference
-     */
-    @SerialName("model")
-    public val model: Photo? = null,
-    @SerialName("inlineObject")
-    public val inlineObject: InlineObject? = null,
-    @SerialName("enumWithNull")
-    public val enumWithNull: EnumWithNull? = null,
+  /**
+   * documented and deprecated in the non-null variant
+   */
+  @SerialName("string")
+  @Deprecated("Deprecated via OpenAPI Spec")
+  public val string: String? = null,
+  @SerialName("array")
+  public val array: List<String>? = null,
+  @SerialName("map")
+  public val map: Map<String, String>? = null,
+  /**
+   * documented next to the reference
+   */
+  @SerialName("model")
+  public val model: Photo? = null,
+  @SerialName("inlineObject")
+  public val inlineObject: InlineObject? = null,
+  @SerialName("enumWithNull")
+  public val enumWithNull: EnumWithNull? = null,
 ) {
-    @Serializable
-    @Immutable
-    public data class InlineObject(
-        @SerialName("x")
-        public val x: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class InlineObject(
+    @SerialName("x")
+    public val x: String? = null,
+  )
 
-    @Serializable
-    @Immutable
-    public enum class EnumWithNull {
-        @SerialName("a")
-        A,
-
-        @SerialName("b")
-        B,
-    }
+  @Serializable
+  @Immutable
+  public enum class EnumWithNull {
+    @SerialName("a")
+    A,
+    @SerialName("b")
+    B,
+  }
 }
 
 /**
@@ -480,22 +488,22 @@ public data class AnyOfNullableInOneVariant(
 @Serializable
 @Immutable
 public data class AnyOfNestedNullEnumEntry(
-    @SerialName("nested")
-    public val nested: Nested? = null,
+  @SerialName("nested")
+  public val nested: Nested? = null,
 ) {
+  @Serializable
+  @Immutable
+  public data class Nested(
+    @SerialName("value")
+    public val `value`: Value? = null,
+  ) {
     @Serializable
     @Immutable
-    public data class Nested(
-        @SerialName("value")
-        public val `value`: Value? = null,
-    ) {
-        @Serializable
-        @Immutable
-        public enum class Value {
-            @SerialName("a")
-            A,
-        }
+    public enum class Value {
+      @SerialName("a")
+      A,
     }
+  }
 }
 
 /**
@@ -504,10 +512,10 @@ public data class AnyOfNestedNullEnumEntry(
 @Serializable
 @Immutable
 public data class AnyOfNullOnlyInOneVariant(
-    @SerialName("error")
-    public val error: String? = null,
-    @SerialName("errorModel")
-    public val errorModel: Photo? = null,
+  @SerialName("error")
+  public val error: String? = null,
+  @SerialName("errorModel")
+  public val errorModel: Photo? = null,
 )
 
 /**
@@ -516,104 +524,104 @@ public data class AnyOfNullOnlyInOneVariant(
 @Serializable
 @Immutable
 public data class CyclicPet(
-    @SerialName("name")
-    public val name: String,
-    @SerialName("meow")
-    public val meow: String? = null,
-    @SerialName("bark")
-    public val bark: String? = null,
+  @SerialName("name")
+  public val name: String,
+  @SerialName("meow")
+  public val meow: String? = null,
+  @SerialName("bark")
+  public val bark: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class CyclicCat(
-    @SerialName("name")
-    public val name: String,
-    @SerialName("meow")
-    public val meow: String? = null,
-    @SerialName("bark")
-    public val bark: String? = null,
+  @SerialName("name")
+  public val name: String,
+  @SerialName("meow")
+  public val meow: String? = null,
+  @SerialName("bark")
+  public val bark: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class CyclicDog(
-    @SerialName("name")
-    public val name: String,
-    @SerialName("bark")
-    public val bark: String? = null,
-    @SerialName("meow")
-    public val meow: String? = null,
+  @SerialName("name")
+  public val name: String,
+  @SerialName("bark")
+  public val bark: String? = null,
+  @SerialName("meow")
+  public val meow: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class GenericData(
-    @SerialName("generic")
-    public val generic: String? = null,
+  @SerialName("generic")
+  public val generic: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class FooData(
-    @SerialName("foo")
-    public val foo: String? = null,
+  @SerialName("foo")
+  public val foo: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class KindBase(
-    @SerialName("kind")
-    public val kind: String,
-    @SerialName("id")
-    public val id: String? = null,
+  @SerialName("kind")
+  public val kind: String,
+  @SerialName("id")
+  public val id: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class KindVariantA(
-    @SerialName("kind")
-    public val kind: String,
-    @SerialName("id")
-    public val id: String? = null,
-    @SerialName("a")
-    public val a: String? = null,
+  @SerialName("kind")
+  public val kind: String,
+  @SerialName("id")
+  public val id: String? = null,
+  @SerialName("a")
+  public val a: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class KindVariantB(
-    @SerialName("kind")
-    public val kind: String,
-    @SerialName("id")
-    public val id: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("kind")
+  public val kind: String,
+  @SerialName("id")
+  public val id: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class DataBase(
-    @SerialName("data")
-    public val `data`: JsonElement? = null,
+  @SerialName("data")
+  public val `data`: JsonElement? = null,
 )
 
 @Serializable
 @Immutable
 public data class DataVariantA(
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("a")
-    public val a: String? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("a")
+  public val a: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class DataVariantB(
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -622,10 +630,10 @@ public data class DataVariantB(
 @Serializable
 @Immutable
 public data class AnyOfUntypedRedeclaration(
-    @SerialName("kind")
-    public val kind: String,
-    @SerialName("id")
-    public val id: String? = null,
+  @SerialName("kind")
+  public val kind: String,
+  @SerialName("id")
+  public val id: String? = null,
 )
 
 /**
@@ -634,10 +642,10 @@ public data class AnyOfUntypedRedeclaration(
 @Serializable
 @Immutable
 public data class AnyOfConflictingRedeclaration(
-    @SerialName("kind")
-    public val kind: String,
-    @SerialName("id")
-    public val id: String? = null,
+  @SerialName("kind")
+  public val kind: String,
+  @SerialName("id")
+  public val id: String? = null,
 )
 
 /**
@@ -646,12 +654,12 @@ public data class AnyOfConflictingRedeclaration(
 @Serializable
 @Immutable
 public data class AnyOfNarrowedRedeclaration(
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -660,12 +668,12 @@ public data class AnyOfNarrowedRedeclaration(
 @Serializable
 @Immutable
 public data class AnyOfModelRedeclaration(
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -674,21 +682,21 @@ public data class AnyOfModelRedeclaration(
 @Serializable
 @Immutable
 public data class AnyOfExtendingNarrowedBase(
-    @SerialName("kind")
-    public val kind: Kind,
-    @SerialName("id")
-    public val id: String? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("kind")
+  public val kind: Kind,
+  @SerialName("id")
+  public val id: String? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 ) {
-    @Serializable
-    @Immutable
-    public enum class Kind {
-        @SerialName("foo")
-        FOO,
-    }
+  @Serializable
+  @Immutable
+  public enum class Kind {
+    @SerialName("foo")
+    FOO,
+  }
 }
 
 /**
@@ -697,12 +705,12 @@ public data class AnyOfExtendingNarrowedBase(
 @Serializable
 @Immutable
 public data class AnyOfNextToAllOf(
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -711,12 +719,12 @@ public data class AnyOfNextToAllOf(
 @Serializable
 @Immutable
 public data class AnyOfBeforeAllOfMember(
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -725,14 +733,14 @@ public data class AnyOfBeforeAllOfMember(
 @Serializable
 @Immutable
 public data class AnyOfEvent(
-    @SerialName("kind")
-    public val kind: String? = null,
-    @SerialName("data")
-    public val `data`: GenericData? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("kind")
+  public val kind: String? = null,
+  @SerialName("data")
+  public val `data`: GenericData? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 /**
@@ -741,21 +749,21 @@ public data class AnyOfEvent(
 @Serializable
 @Immutable
 public data class AnyOfFooEvent(
-    @SerialName("kind")
-    public val kind: Kind? = null,
-    @SerialName("data")
-    public val `data`: FooData? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  @SerialName("kind")
+  public val kind: Kind? = null,
+  @SerialName("data")
+  public val `data`: FooData? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 ) {
-    @Serializable
-    @Immutable
-    public enum class Kind {
-        @SerialName("foo")
-        FOO,
-    }
+  @Serializable
+  @Immutable
+  public enum class Kind {
+    @SerialName("foo")
+    FOO,
+  }
 }
 
 /**
@@ -764,28 +772,27 @@ public data class AnyOfFooEvent(
 @Serializable
 @Immutable
 public data class TypedBase(
-    /**
-     * documented and deprecated in the base schema
-     */
-    @SerialName("id")
-    @Deprecated("Deprecated via OpenAPI Spec")
-    public val id: String,
-    @SerialName("amount")
-    public val amount: Long? = null,
-    @SerialName("models")
-    public val models: List<FooData>? = null,
-    @SerialName("enums")
-    public val enums: List<EnumsItem>? = null,
+  /**
+   * documented and deprecated in the base schema
+   */
+  @SerialName("id")
+  @Deprecated("Deprecated via OpenAPI Spec")
+  public val id: String,
+  @SerialName("amount")
+  public val amount: Long? = null,
+  @SerialName("models")
+  public val models: List<FooData>? = null,
+  @SerialName("enums")
+  public val enums: List<EnumsItem>? = null,
 ) {
-    @Serializable
-    @Immutable
-    public enum class EnumsItem {
-        @SerialName("a")
-        A,
-
-        @SerialName("b")
-        B,
-    }
+  @Serializable
+  @Immutable
+  public enum class EnumsItem {
+    @SerialName("a")
+    A,
+    @SerialName("b")
+    B,
+  }
 }
 
 /**
@@ -796,28 +803,27 @@ public data class TypedBase(
 @Serializable
 @Immutable
 public data class AnyOfWiderRedeclaration(
-    /**
-     * documented and deprecated in the base schema
-     */
-    @SerialName("id")
-    @Deprecated("Deprecated via OpenAPI Spec")
-    public val id: String,
-    @SerialName("amount")
-    public val amount: Long? = null,
-    @SerialName("models")
-    public val models: List<FooData>? = null,
-    @SerialName("enums")
-    public val enums: List<EnumsItem>? = null,
+  /**
+   * documented and deprecated in the base schema
+   */
+  @SerialName("id")
+  @Deprecated("Deprecated via OpenAPI Spec")
+  public val id: String,
+  @SerialName("amount")
+  public val amount: Long? = null,
+  @SerialName("models")
+  public val models: List<FooData>? = null,
+  @SerialName("enums")
+  public val enums: List<EnumsItem>? = null,
 ) {
-    @Serializable
-    @Immutable
-    public enum class EnumsItem {
-        @SerialName("a")
-        A,
-
-        @SerialName("b")
-        B,
-    }
+  @Serializable
+  @Immutable
+  public enum class EnumsItem {
+    @SerialName("a")
+    A,
+    @SerialName("b")
+    B,
+  }
 }
 
 /**
@@ -826,10 +832,10 @@ public data class AnyOfWiderRedeclaration(
 @Serializable
 @Immutable
 public data class AnyOfNarrowingLaterProperties(
-    @SerialName("name")
-    public val name: String,
-    @SerialName("models")
-    public val models: List<FooData>? = null,
+  @SerialName("name")
+  public val name: String,
+  @SerialName("models")
+  public val models: List<FooData>? = null,
 )
 
 /**
@@ -838,14 +844,14 @@ public data class AnyOfNarrowingLaterProperties(
 @Serializable
 @Immutable
 public data class AnyOfTwice(
-    @SerialName("value")
-    public val `value`: String? = null,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
-    @SerialName("c")
-    public val c: String? = null,
+  @SerialName("value")
+  public val `value`: String? = null,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
+  @SerialName("c")
+  public val c: String? = null,
 )
 
 /**
@@ -857,36 +863,35 @@ public data class AnyOfTwice(
 @Serializable
 @Immutable
 public data class MultipartConflict(
-    /**
-     * documented and deprecated in the last variant
-     * Example: 10
-     */
-    @SerialName("limit")
-    @Deprecated("Deprecated via OpenAPI Spec")
-    public val limit: JsonElement,
-    @SerialName("file")
-    public val `file`: JsonElement,
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
+  /**
+   * documented and deprecated in the last variant
+   * Example: 10
+   */
+  @SerialName("limit")
+  @Deprecated("Deprecated via OpenAPI Spec")
+  public val limit: JsonElement,
+  @SerialName("file")
+  public val `file`: JsonElement,
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
 )
 
 @Serializable
 @Immutable
 public enum class ModelIds {
-    @SerialName("m1")
-    M_1,
-
-    @SerialName("m2")
-    M_2,
+  @SerialName("m1")
+  M_1,
+  @SerialName("m2")
+  M_2,
 }
 
 @Serializable
 @Immutable
 public enum class LegacyModelIds {
-    @SerialName("old1")
-    OLD_1,
+  @SerialName("old1")
+  OLD_1,
 }
 
 /**
@@ -895,25 +900,21 @@ public enum class LegacyModelIds {
 @Serializable(with = StringOrStringArray.Serializer::class)
 @Immutable
 public sealed interface StringOrStringArray {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : StringOrStringArray
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : StringOrStringArray
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: List<String>,
-    ) : StringOrStringArray
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<String>,
+  ) : StringOrStringArray
 
-    public object Serializer : ShapeUnionSerializer<StringOrStringArray>(
-        serialName = "StringOrStringArray",
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<StringOrStringArray>(serialName = "StringOrStringArray", arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -931,65 +932,65 @@ public sealed interface StringOrStringArray {
 @Serializable
 @Immutable
 public data class ScalarAllOf(
-    /**
-     * pattern and length limit on one string -> String
-     */
-    @SerialName("sameType")
-    public val sameType: String? = null,
-    /**
-     * -> Long
-     */
-    @SerialName("integerLimits")
-    public val integerLimits: Long? = null,
-    /**
-     * members of different types -> raw JSON
-     */
-    @SerialName("mixed")
-    public val mixed: JsonElement? = null,
-    /**
-     * a format next to a plain string -> the type of the format
-     */
-    @SerialName("dateTimeWithPattern")
-    public val dateTimeWithPattern: SerializableISO8601Instant? = null,
-    /**
-     * an integer next to a number -> Long
-     */
-    @SerialName("integerAndNumber")
-    public val integerAndNumber: Long? = null,
-    /**
-     * binary next to a plain string -> binary
-     */
-    @SerialName("binaryWithLength")
-    public val binaryWithLength: String? = null,
-    /**
-     * an enum next to a plain string -> String
-     */
-    @SerialName("refEnumAndString")
-    public val refEnumAndString: String? = null,
-    /**
-     * a member that is not a primitive keeps the object
-     */
-    @SerialName("inheritedObject")
-    public val inheritedObject: InheritedObject? = null,
+  /**
+   * pattern and length limit on one string -> String
+   */
+  @SerialName("sameType")
+  public val sameType: String? = null,
+  /**
+   * -> Long
+   */
+  @SerialName("integerLimits")
+  public val integerLimits: Long? = null,
+  /**
+   * members of different types -> raw JSON
+   */
+  @SerialName("mixed")
+  public val mixed: JsonElement? = null,
+  /**
+   * a format next to a plain string -> the type of the format
+   */
+  @SerialName("dateTimeWithPattern")
+  public val dateTimeWithPattern: SerializableISO8601Instant? = null,
+  /**
+   * an integer next to a number -> Long
+   */
+  @SerialName("integerAndNumber")
+  public val integerAndNumber: Long? = null,
+  /**
+   * binary next to a plain string -> binary
+   */
+  @SerialName("binaryWithLength")
+  public val binaryWithLength: String? = null,
+  /**
+   * an enum next to a plain string -> String
+   */
+  @SerialName("refEnumAndString")
+  public val refEnumAndString: String? = null,
+  /**
+   * a member that is not a primitive keeps the object
+   */
+  @SerialName("inheritedObject")
+  public val inheritedObject: InheritedObject? = null,
 ) {
-    /**
-     * a member that is not a primitive keeps the object
-     */
-    @Serializable
-    @Immutable
-    public data class InheritedObject(
-        @SerialName("name")
-        public val name: String? = null,
-        @SerialName("extra")
-        public val extra: String? = null,
-    )
+  /**
+   * a member that is not a primitive keeps the object
+   */
+  @Serializable
+  @Immutable
+  public data class InheritedObject(
+    @SerialName("name")
+    public val name: String? = null,
+    @SerialName("extra")
+    public val extra: String? = null,
+  )
 }
 
 @Serializable
 @Immutable
 public data class ScalarAllOfParent(
-    @SerialName("name")
-    public val name: String? = null,
+  @SerialName("name")
+  public val name: String? = null,
 )
 
 /**
@@ -999,25 +1000,25 @@ public data class ScalarAllOfParent(
 @Serializable
 @Immutable
 public data class ScalarAllOfNullable(
-    /**
-     * required, but every member allows null -> String?
-     */
-    @SerialName("code")
-    public val code: String? = null,
-    /**
-     * two members that share a nullable member -> String?
-     */
-    @SerialName("diamond")
-    public val diamond: String? = null,
-    @SerialName("child")
-    public val child: ScalarAllOfNullableChild,
+  /**
+   * required, but every member allows null -> String?
+   */
+  @SerialName("code")
+  public val code: String? = null,
+  /**
+   * two members that share a nullable member -> String?
+   */
+  @SerialName("diamond")
+  public val diamond: String? = null,
+  @SerialName("child")
+  public val child: ScalarAllOfNullableChild,
 )
 
 @Serializable
 @Immutable
 public data class ScalarAllOfNullableParent(
-    @SerialName("name")
-    public val name: String? = null,
+  @SerialName("name")
+  public val name: String? = null,
 )
 
 /**
@@ -1026,10 +1027,10 @@ public data class ScalarAllOfNullableParent(
 @Serializable
 @Immutable
 public data class ScalarAllOfNullableChild(
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("extra")
-    public val extra: String? = null,
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("extra")
+  public val extra: String? = null,
 )
 
 /**
@@ -1047,341 +1048,302 @@ public data class ScalarAllOfNullableChild(
 @Serializable
 @Immutable
 public data class NonObjectAnyOf(
-    @SerialName("sameType")
-    public val sameType: String? = null,
-    @SerialName("sameTypeNullable")
-    public val sameTypeNullable: Long? = null,
-    @SerialName("mixed")
-    public val mixed: JsonElement? = null,
-    @SerialName("integerOrNumber")
-    public val integerOrNumber: Double? = null,
-    @SerialName("uuidOrString")
-    public val uuidOrString: String? = null,
-    @SerialName("nullableNumberOrInteger")
-    public val nullableNumberOrInteger: Double? = null,
-    /**
-     * a variant that allows several types -> raw JSON
-     */
-    @SerialName("severalTypes")
-    public val severalTypes: JsonElement? = null,
-    @SerialName("anyValue")
-    public val anyValue: JsonElement? = null,
-    @SerialName("objectOrArray")
-    public val objectOrArray: ObjectOrArray? = null,
-    @SerialName("objectWithPropertiesOrArray")
-    public val objectWithPropertiesOrArray: ObjectWithPropertiesOrArray? = null,
-    @SerialName("objectWithPropertiesOrString")
-    public val objectWithPropertiesOrString: ObjectWithPropertiesOrString? = null,
-    @SerialName("objectWithPropertiesOrRefArray")
-    public val objectWithPropertiesOrRefArray: ObjectWithPropertiesOrRefArray? = null,
-    /**
-     * a boolean next to an object -> shape union
-     */
-    @SerialName("booleanOrObject")
-    public val booleanOrObject: BooleanOrObject? = null,
-    /**
-     * an array, a string and an object -> shape union with a variant per shape
-     */
-    @SerialName("arrayStringOrObject")
-    public val arrayStringOrObject: ArrayStringOrObject? = null,
-    /**
-     * two primitives next to an object share a shape -> raw JSON
-     */
-    @SerialName("primitivesOrObject")
-    public val primitivesOrObject: JsonElement? = null,
-    /**
-     * a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
-     */
-    @SerialName("nestedShapeUnionOrObject")
-    public val nestedShapeUnionOrObject: NestedShapeUnionOrObject? = null,
-    /**
-     * a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
-     */
-    @SerialName("refShapeUnionOrObject")
-    public val refShapeUnionOrObject: RefShapeUnionOrObject? = null,
-    /**
-     * string next to a referenced string enum -> String
-     */
-    @SerialName("stringOrRefEnum")
-    public val stringOrRefEnum: String? = null,
-    /**
-     * only referenced string enums -> String
-     */
-    @SerialName("refEnums")
-    public val refEnums: String? = null,
+  @SerialName("sameType")
+  public val sameType: String? = null,
+  @SerialName("sameTypeNullable")
+  public val sameTypeNullable: Long? = null,
+  @SerialName("mixed")
+  public val mixed: JsonElement? = null,
+  @SerialName("integerOrNumber")
+  public val integerOrNumber: Double? = null,
+  @SerialName("uuidOrString")
+  public val uuidOrString: String? = null,
+  @SerialName("nullableNumberOrInteger")
+  public val nullableNumberOrInteger: Double? = null,
+  /**
+   * a variant that allows several types -> raw JSON
+   */
+  @SerialName("severalTypes")
+  public val severalTypes: JsonElement? = null,
+  @SerialName("anyValue")
+  public val anyValue: JsonElement? = null,
+  @SerialName("objectOrArray")
+  public val objectOrArray: ObjectOrArray? = null,
+  @SerialName("objectWithPropertiesOrArray")
+  public val objectWithPropertiesOrArray: ObjectWithPropertiesOrArray? = null,
+  @SerialName("objectWithPropertiesOrString")
+  public val objectWithPropertiesOrString: ObjectWithPropertiesOrString? = null,
+  @SerialName("objectWithPropertiesOrRefArray")
+  public val objectWithPropertiesOrRefArray: ObjectWithPropertiesOrRefArray? = null,
+  /**
+   * a boolean next to an object -> shape union
+   */
+  @SerialName("booleanOrObject")
+  public val booleanOrObject: BooleanOrObject? = null,
+  /**
+   * an array, a string and an object -> shape union with a variant per shape
+   */
+  @SerialName("arrayStringOrObject")
+  public val arrayStringOrObject: ArrayStringOrObject? = null,
+  /**
+   * two primitives next to an object share a shape -> raw JSON
+   */
+  @SerialName("primitivesOrObject")
+  public val primitivesOrObject: JsonElement? = null,
+  /**
+   * a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+   */
+  @SerialName("nestedShapeUnionOrObject")
+  public val nestedShapeUnionOrObject: NestedShapeUnionOrObject? = null,
+  /**
+   * a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
+   */
+  @SerialName("refShapeUnionOrObject")
+  public val refShapeUnionOrObject: RefShapeUnionOrObject? = null,
+  /**
+   * string next to a referenced string enum -> String
+   */
+  @SerialName("stringOrRefEnum")
+  public val stringOrRefEnum: String? = null,
+  /**
+   * only referenced string enums -> String
+   */
+  @SerialName("refEnums")
+  public val refEnums: String? = null,
 ) {
-    @Serializable(with = ObjectOrArray.Serializer::class)
+  @Serializable(with = ObjectOrArray.Serializer::class)
+  @Immutable
+  public sealed interface ObjectOrArray {
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface ObjectOrArray {
+    public value class OneOf0(
+      public val `value`: JsonElement,
+    ) : ObjectOrArray
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: List<JsonElement>,
+    ) : ObjectOrArray
+
+    public object Serializer : ShapeUnionSerializer<ObjectOrArray>(serialName = "NonObjectAnyOf.ObjectOrArray", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
+
+  @Serializable(with = ObjectWithPropertiesOrArray.Serializer::class)
+  @Immutable
+  public sealed interface ObjectWithPropertiesOrArray {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: List<String>,
+    ) : ObjectWithPropertiesOrArray
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ObjectWithPropertiesOrArray {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrArray>(serialName = "NonObjectAnyOf.ObjectWithPropertiesOrArray", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  @Serializable(with = ObjectWithPropertiesOrString.Serializer::class)
+  @Immutable
+  public sealed interface ObjectWithPropertiesOrString {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: String,
+    ) : ObjectWithPropertiesOrString
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ObjectWithPropertiesOrString {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrString>(serialName = "NonObjectAnyOf.ObjectWithPropertiesOrString", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  @Serializable(with = ObjectWithPropertiesOrRefArray.Serializer::class)
+  @Immutable
+  public sealed interface ObjectWithPropertiesOrRefArray {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Names,
+    ) : ObjectWithPropertiesOrRefArray
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ObjectWithPropertiesOrRefArray {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrRefArray>(serialName = "NonObjectAnyOf.ObjectWithPropertiesOrRefArray", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  /**
+   * a boolean next to an object -> shape union
+   */
+  @Serializable(with = BooleanOrObject.Serializer::class)
+  @Immutable
+  public sealed interface BooleanOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Boolean,
+    ) : BooleanOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : BooleanOrObject {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<BooleanOrObject>(serialName = "NonObjectAnyOf.BooleanOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
+
+  /**
+   * an array, a string and an object -> shape union with a variant per shape
+   */
+  @Serializable(with = ArrayStringOrObject.Serializer::class)
+  @Immutable
+  public sealed interface ArrayStringOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: List<String>,
+    ) : ArrayStringOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: String,
+    ) : ArrayStringOrObject
+
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf2(
+      public val `value`: Value,
+    ) : ArrayStringOrObject {
+      @Serializable
+      @Immutable
+      public data class Value(
+        @SerialName("name")
+        public val name: String? = null,
+      )
+    }
+
+    public object Serializer : ShapeUnionSerializer<ArrayStringOrObject>(serialName = "NonObjectAnyOf.ArrayStringOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
+
+  /**
+   * a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
+   */
+  @Serializable(with = NestedShapeUnionOrObject.Serializer::class)
+  @Immutable
+  public sealed interface NestedShapeUnionOrObject {
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf0(
+      public val `value`: Value,
+    ) : NestedShapeUnionOrObject {
+      @Serializable(with = Value.Serializer::class)
+      @Immutable
+      public sealed interface Value {
         @Serializable
         @JvmInline
         @Immutable
         public value class OneOf0(
-            public val `value`: JsonElement,
-        ) : ObjectOrArray
+          public val `value`: String,
+        ) : Value
 
         @Serializable
         @JvmInline
         @Immutable
         public value class OneOf1(
-            public val `value`: List<JsonElement>,
-        ) : ObjectOrArray
+          public val `value`: List<String>,
+        ) : Value
 
-        public object Serializer : ShapeUnionSerializer<ObjectOrArray>(
-            serialName = "NonObjectAnyOf.ObjectOrArray",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-            arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer())
-        )
+        public object Serializer : ShapeUnionSerializer<Value>(serialName = "NonObjectAnyOf.NestedShapeUnionOrObject.OneOf0.Value", arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+      }
     }
 
-    @Serializable(with = ObjectWithPropertiesOrArray.Serializer::class)
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface ObjectWithPropertiesOrArray {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: List<String>,
-        ) : ObjectWithPropertiesOrArray
+    public value class OneOf1(
+      public val `value`: JsonElement,
+    ) : NestedShapeUnionOrObject
 
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: Value,
-        ) : ObjectWithPropertiesOrArray {
-            @Serializable
-            @Immutable
-            public data class Value(
-                @SerialName("name")
-                public val name: String? = null,
-            )
-        }
+    public object Serializer : ShapeUnionSerializer<NestedShapeUnionOrObject>(serialName = "NonObjectAnyOf.NestedShapeUnionOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
 
-        public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrArray>(
-            serialName = "NonObjectAnyOf.ObjectWithPropertiesOrArray",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
-
-    @Serializable(with = ObjectWithPropertiesOrString.Serializer::class)
+  /**
+   * a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
+   */
+  @Serializable(with = RefShapeUnionOrObject.Serializer::class)
+  @Immutable
+  public sealed interface RefShapeUnionOrObject {
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface ObjectWithPropertiesOrString {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: String,
-        ) : ObjectWithPropertiesOrString
+    public value class OneOf0(
+      public val `value`: StringOrStringArray,
+    ) : RefShapeUnionOrObject
 
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: Value,
-        ) : ObjectWithPropertiesOrString {
-            @Serializable
-            @Immutable
-            public data class Value(
-                @SerialName("name")
-                public val name: String? = null,
-            )
-        }
-
-        public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrString>(
-            serialName = "NonObjectAnyOf.ObjectWithPropertiesOrString",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
-
-    @Serializable(with = ObjectWithPropertiesOrRefArray.Serializer::class)
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface ObjectWithPropertiesOrRefArray {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: Names,
-        ) : ObjectWithPropertiesOrRefArray
+    public value class OneOf1(
+      public val `value`: JsonElement,
+    ) : RefShapeUnionOrObject
 
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: Value,
-        ) : ObjectWithPropertiesOrRefArray {
-            @Serializable
-            @Immutable
-            public data class Value(
-                @SerialName("name")
-                public val name: String? = null,
-            )
-        }
-
-        public object Serializer : ShapeUnionSerializer<ObjectWithPropertiesOrRefArray>(
-            serialName = "NonObjectAnyOf.ObjectWithPropertiesOrRefArray",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
-
-    /**
-     * a boolean next to an object -> shape union
-     */
-    @Serializable(with = BooleanOrObject.Serializer::class)
-    @Immutable
-    public sealed interface BooleanOrObject {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: Boolean,
-        ) : BooleanOrObject
-
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: Value,
-        ) : BooleanOrObject {
-            @Serializable
-            @Immutable
-            public data class Value(
-                @SerialName("name")
-                public val name: String? = null,
-            )
-        }
-
-        public object Serializer : ShapeUnionSerializer<BooleanOrObject>(
-            serialName = "NonObjectAnyOf.BooleanOrObject",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
-
-    /**
-     * an array, a string and an object -> shape union with a variant per shape
-     */
-    @Serializable(with = ArrayStringOrObject.Serializer::class)
-    @Immutable
-    public sealed interface ArrayStringOrObject {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: List<String>,
-        ) : ArrayStringOrObject
-
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: String,
-        ) : ArrayStringOrObject
-
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf2(
-            public val `value`: Value,
-        ) : ArrayStringOrObject {
-            @Serializable
-            @Immutable
-            public data class Value(
-                @SerialName("name")
-                public val name: String? = null,
-            )
-        }
-
-        public object Serializer : ShapeUnionSerializer<ArrayStringOrObject>(
-            serialName = "NonObjectAnyOf.ArrayStringOrObject",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()),
-            arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer())
-        )
-    }
-
-    /**
-     * a shape union of a string and an array next to a free-form object -> shape union that wraps the inner union
-     */
-    @Serializable(with = NestedShapeUnionOrObject.Serializer::class)
-    @Immutable
-    public sealed interface NestedShapeUnionOrObject {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: Value,
-        ) : NestedShapeUnionOrObject {
-            @Serializable(with = Value.Serializer::class)
-            @Immutable
-            public sealed interface Value {
-                @Serializable
-                @JvmInline
-                @Immutable
-                public value class OneOf0(
-                    public val `value`: String,
-                ) : Value
-
-                @Serializable
-                @JvmInline
-                @Immutable
-                public value class OneOf1(
-                    public val `value`: List<String>,
-                ) : Value
-
-                public object Serializer : ShapeUnionSerializer<Value>(
-                    serialName = "NonObjectAnyOf.NestedShapeUnionOrObject.OneOf0.Value",
-                    arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-                    primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-                )
-            }
-        }
-
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: JsonElement,
-        ) : NestedShapeUnionOrObject
-
-        public object Serializer : ShapeUnionSerializer<NestedShapeUnionOrObject>(
-            serialName = "NonObjectAnyOf.NestedShapeUnionOrObject",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
-
-    /**
-     * a referenced shape union of a string and an array next to a free-form object -> shape union that wraps the referenced union
-     */
-    @Serializable(with = RefShapeUnionOrObject.Serializer::class)
-    @Immutable
-    public sealed interface RefShapeUnionOrObject {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: StringOrStringArray,
-        ) : RefShapeUnionOrObject
-
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: JsonElement,
-        ) : RefShapeUnionOrObject
-
-        public object Serializer : ShapeUnionSerializer<RefShapeUnionOrObject>(
-            serialName = "NonObjectAnyOf.RefShapeUnionOrObject",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-            arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-        )
-    }
+    public object Serializer : ShapeUnionSerializer<RefShapeUnionOrObject>(serialName = "NonObjectAnyOf.RefShapeUnionOrObject", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
+  }
 }
 
 /**
@@ -1391,11 +1353,10 @@ public data class NonObjectAnyOf(
 @KeepGeneratedSerializer
 @Immutable
 public data class SiblingMapAnyOf(
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<SiblingMapAnyOf>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<SiblingMapAnyOf>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -1413,59 +1374,59 @@ public data class SiblingMapAnyOf(
 @Serializable
 @Immutable
 public data class CollectionAnyOf(
-    @SerialName("maps")
-    public val maps: RefMapAnyOf? = null,
-    @SerialName("arrays")
-    public val arrays: List<String>? = null,
-    @SerialName("modelArrays")
-    public val modelArrays: List<ModelArraysItem>? = null,
-    /**
-     * null in one variant -> nullable
-     */
-    @SerialName("nullableArray")
-    public val nullableArray: List<String>? = null,
-    /**
-     * different item types -> raw JSON
-     */
-    @SerialName("differentArrays")
-    public val differentArrays: JsonElement? = null,
-    /**
-     * values that allow null in only one variant -> raw JSON
-     */
-    @SerialName("differentMapNullability")
-    public val differentMapNullability: JsonElement? = null,
-    /**
-     * variant with several types -> raw JSON
-     */
-    @SerialName("arrayOrString")
-    public val arrayOrString: JsonElement? = null,
-    /**
-     * items with several types in one variant -> raw JSON
-     */
-    @SerialName("severalItemTypesInOne")
-    public val severalItemTypesInOne: JsonElement? = null,
-    /**
-     * items with several types in both variants -> raw JSON
-     */
-    @SerialName("severalItemTypesInBoth")
-    public val severalItemTypesInBoth: JsonElement? = null,
-    /**
-     * array without items -> list of raw JSON
-     */
-    @SerialName("untypedArray")
-    public val untypedArray: List<JsonElement>? = null,
-    /**
-     * equal arrays of arrays without items -> list of lists of raw JSON
-     */
-    @SerialName("nestedUntypedArrays")
-    public val nestedUntypedArrays: List<List<JsonElement>>? = null,
+  @SerialName("maps")
+  public val maps: RefMapAnyOf? = null,
+  @SerialName("arrays")
+  public val arrays: List<String>? = null,
+  @SerialName("modelArrays")
+  public val modelArrays: List<ModelArraysItem>? = null,
+  /**
+   * null in one variant -> nullable
+   */
+  @SerialName("nullableArray")
+  public val nullableArray: List<String>? = null,
+  /**
+   * different item types -> raw JSON
+   */
+  @SerialName("differentArrays")
+  public val differentArrays: JsonElement? = null,
+  /**
+   * values that allow null in only one variant -> raw JSON
+   */
+  @SerialName("differentMapNullability")
+  public val differentMapNullability: JsonElement? = null,
+  /**
+   * variant with several types -> raw JSON
+   */
+  @SerialName("arrayOrString")
+  public val arrayOrString: JsonElement? = null,
+  /**
+   * items with several types in one variant -> raw JSON
+   */
+  @SerialName("severalItemTypesInOne")
+  public val severalItemTypesInOne: JsonElement? = null,
+  /**
+   * items with several types in both variants -> raw JSON
+   */
+  @SerialName("severalItemTypesInBoth")
+  public val severalItemTypesInBoth: JsonElement? = null,
+  /**
+   * array without items -> list of raw JSON
+   */
+  @SerialName("untypedArray")
+  public val untypedArray: List<JsonElement>? = null,
+  /**
+   * equal arrays of arrays without items -> list of lists of raw JSON
+   */
+  @SerialName("nestedUntypedArrays")
+  public val nestedUntypedArrays: List<List<JsonElement>>? = null,
 ) {
-    @Serializable
-    @Immutable
-    public data class ModelArraysItem(
-        @SerialName("name")
-        public val name: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class ModelArraysItem(
+    @SerialName("name")
+    public val name: String? = null,
+  )
 }
 
 /**
@@ -1474,25 +1435,21 @@ public data class CollectionAnyOf(
 @Serializable(with = MapVariantShapeUnion.Serializer::class)
 @Immutable
 public sealed interface MapVariantShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : MapVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : MapVariantShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: TypedMapAnyOf,
-    ) : MapVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: TypedMapAnyOf,
+  ) : MapVariantShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<MapVariantShapeUnion>(
-        serialName = "MapVariantShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<MapVariantShapeUnion>(serialName = "MapVariantShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1503,55 +1460,51 @@ public sealed interface MapVariantShapeUnion {
 @Serializable
 @Immutable
 public data class NullableVariants(
-    @SerialName("mode")
-    public val mode: String? = null,
-    @SerialName("refMode")
-    public val refMode: String? = null,
-    @SerialName("modelOrEnum")
-    public val modelOrEnum: ModelOrEnum? = null,
-    /**
-     * no variant allows null -> not null
-     */
-    @SerialName("notNull")
-    public val notNull: String,
+  @SerialName("mode")
+  public val mode: String? = null,
+  @SerialName("refMode")
+  public val refMode: String? = null,
+  @SerialName("modelOrEnum")
+  public val modelOrEnum: ModelOrEnum? = null,
+  /**
+   * no variant allows null -> not null
+   */
+  @SerialName("notNull")
+  public val notNull: String,
 ) {
-    @Serializable(with = ModelOrEnum.Serializer::class)
+  @Serializable(with = ModelOrEnum.Serializer::class)
+  @Immutable
+  public sealed interface ModelOrEnum {
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface ModelOrEnum {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: Photo,
-        ) : ModelOrEnum
+    public value class OneOf0(
+      public val `value`: Photo,
+    ) : ModelOrEnum
 
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: Value,
-        ) : ModelOrEnum {
-            @Serializable
-            @Immutable
-            public enum class Value {
-                @SerialName("a")
-                A,
-            }
-        }
-
-        public object Serializer : ShapeUnionSerializer<ModelOrEnum>(
-            serialName = "NullableVariants.ModelOrEnum",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer())
-        )
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: Value,
+    ) : ModelOrEnum {
+      @Serializable
+      @Immutable
+      public enum class Value {
+        @SerialName("a")
+        A,
+      }
     }
+
+    public object Serializer : ShapeUnionSerializer<ModelOrEnum>(serialName = "NullableVariants.ModelOrEnum", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
 }
 
 @Serializable
 @Immutable
 public enum class NullableMode {
-    @SerialName("auto")
-    AUTO,
+  @SerialName("auto")
+  AUTO,
 }
 
 /**
@@ -1560,18 +1513,18 @@ public enum class NullableMode {
 @Serializable
 @Immutable
 public data class ExtendedPhoto(
-    @SerialName("albumId")
-    public val albumId: Int? = null,
-    @SerialName("id")
-    public val id: Int? = null,
-    @SerialName("title")
-    public val title: String? = null,
-    @SerialName("url")
-    public val url: String? = null,
-    @SerialName("thumbnailUrl")
-    public val thumbnailUrl: String? = null,
-    @SerialName("extendedAttr")
-    public val extendedAttr: String? = null,
+  @SerialName("albumId")
+  public val albumId: Int? = null,
+  @SerialName("id")
+  public val id: Int? = null,
+  @SerialName("title")
+  public val title: String? = null,
+  @SerialName("url")
+  public val url: String? = null,
+  @SerialName("thumbnailUrl")
+  public val thumbnailUrl: String? = null,
+  @SerialName("extendedAttr")
+  public val extendedAttr: String? = null,
 )
 
 /**
@@ -1586,16 +1539,16 @@ public sealed interface NullableUnion
 @Immutable
 @SerialName("a")
 public data class NullableUnionChildA(
-    @SerialName("aValue")
-    public val aValue: String? = null,
+  @SerialName("aValue")
+  public val aValue: String? = null,
 ) : NullableUnion
 
 @Serializable
 @Immutable
 @SerialName("b")
 public data class NullableUnionChildB(
-    @SerialName("bValue")
-    public val bValue: Int? = null,
+  @SerialName("bValue")
+  public val bValue: Int? = null,
 ) : NullableUnion
 
 /**
@@ -1604,25 +1557,21 @@ public data class NullableUnionChildB(
 @Serializable(with = ShapeUnion.Serializer::class)
 @Immutable
 public sealed interface ShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: ShapeUnionItem,
-    ) : ShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: ShapeUnionItem,
+  ) : ShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: List<ShapeUnionItem>,
-    ) : ShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<ShapeUnionItem>,
+  ) : ShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<ShapeUnion>(
-        serialName = "ShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<ShapeUnion>(serialName = "ShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
 }
 
 /**
@@ -1631,13 +1580,13 @@ public sealed interface ShapeUnion {
 @Serializable
 @Immutable
 public data class ShapeUnionItem(
-    @SerialName("name")
-    public val name: String,
-    /**
-     * not a discriminator, kept as a regular property
-     */
-    @SerialName("type")
-    public val type: String? = null,
+  @SerialName("name")
+  public val name: String,
+  /**
+   * not a discriminator, kept as a regular property
+   */
+  @SerialName("type")
+  public val type: String? = null,
 )
 
 /**
@@ -1646,47 +1595,42 @@ public data class ShapeUnionItem(
 @Serializable(with = InlineShapeUnion.Serializer::class)
 @Immutable
 public sealed interface InlineShapeUnion {
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: Value,
+  ) : InlineShapeUnion {
     @Serializable
-    @JvmInline
     @Immutable
-    public value class OneOf0(
-        public val `value`: Value,
-    ) : InlineShapeUnion {
-        @Serializable
-        @Immutable
-        public data class Value(
-            @SerialName("id")
-            public val id: String,
-        )
-    }
-
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: List<ValueItem>,
-    ) : InlineShapeUnion {
-        @Serializable
-        @Immutable
-        public data class ValueItem(
-            @SerialName("id")
-            public val id: String,
-        )
-    }
-
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf2(
-        public val `value`: String,
-    ) : InlineShapeUnion
-
-    public object Serializer : ShapeUnionSerializer<InlineShapeUnion>(
-        serialName = "InlineShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer())
+    public data class Value(
+      @SerialName("id")
+      public val id: String,
     )
+  }
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<ValueItem>,
+  ) : InlineShapeUnion {
+    @Serializable
+    @Immutable
+    public data class ValueItem(
+      @SerialName("id")
+      public val id: String,
+    )
+  }
+
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf2(
+    public val `value`: String,
+  ) : InlineShapeUnion
+
+  public object Serializer : ShapeUnionSerializer<InlineShapeUnion>(serialName = "InlineShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf2::class, OneOf2.serializer()))
 }
 
 /**
@@ -1695,26 +1639,21 @@ public sealed interface InlineShapeUnion {
 @Serializable(with = NestedShapeUnion.Serializer::class)
 @Immutable
 public sealed interface NestedShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : NestedShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : NestedShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: ShapeUnion,
-    ) : NestedShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ShapeUnion,
+  ) : NestedShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<NestedShapeUnion>(
-        serialName = "NestedShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<NestedShapeUnion>(serialName = "NestedShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1723,32 +1662,28 @@ public sealed interface NestedShapeUnion {
 @Serializable(with = ObjectOrArray.Serializer::class)
 @Immutable
 public sealed interface ObjectOrArray {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: List<String>,
-    ) : ObjectOrArray
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: List<String>,
+  ) : ObjectOrArray
 
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: Value,
+  ) : ObjectOrArray {
     @Serializable
-    @JvmInline
     @Immutable
-    public value class OneOf1(
-        public val `value`: Value,
-    ) : ObjectOrArray {
-        @Serializable
-        @Immutable
-        public data class Value(
-            @SerialName("name")
-            public val name: String? = null,
-        )
-    }
-
-    public object Serializer : ShapeUnionSerializer<ObjectOrArray>(
-        serialName = "ObjectOrArray",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
+    public data class Value(
+      @SerialName("name")
+      public val name: String? = null,
     )
+  }
+
+  public object Serializer : ShapeUnionSerializer<ObjectOrArray>(serialName = "ObjectOrArray", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1757,32 +1692,28 @@ public sealed interface ObjectOrArray {
 @Serializable(with = ObjectOrArrayOrNull.Serializer::class)
 @Immutable
 public sealed interface ObjectOrArrayOrNull {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: List<String>,
-    ) : ObjectOrArrayOrNull
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: List<String>,
+  ) : ObjectOrArrayOrNull
 
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: Value,
+  ) : ObjectOrArrayOrNull {
     @Serializable
-    @JvmInline
     @Immutable
-    public value class OneOf1(
-        public val `value`: Value,
-    ) : ObjectOrArrayOrNull {
-        @Serializable
-        @Immutable
-        public data class Value(
-            @SerialName("name")
-            public val name: String? = null,
-        )
-    }
-
-    public object Serializer : ShapeUnionSerializer<ObjectOrArrayOrNull>(
-        serialName = "ObjectOrArrayOrNull",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
+    public data class Value(
+      @SerialName("name")
+      public val name: String? = null,
     )
+  }
+
+  public object Serializer : ShapeUnionSerializer<ObjectOrArrayOrNull>(serialName = "ObjectOrArrayOrNull", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1791,26 +1722,21 @@ public sealed interface ObjectOrArrayOrNull {
 @Serializable(with = RawVariantShapeUnion.Serializer::class)
 @Immutable
 public sealed interface RawVariantShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : RawVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : RawVariantShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: ObjectOrArray,
-    ) : RawVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ObjectOrArray,
+  ) : RawVariantShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<RawVariantShapeUnion>(
-        serialName = "RawVariantShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<RawVariantShapeUnion>(serialName = "RawVariantShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1819,26 +1745,21 @@ public sealed interface RawVariantShapeUnion {
 @Serializable(with = NullableRawVariantShapeUnion.Serializer::class)
 @Immutable
 public sealed interface NullableRawVariantShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : NullableRawVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : NullableRawVariantShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: ObjectOrArrayOrNull,
-    ) : NullableRawVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ObjectOrArrayOrNull,
+  ) : NullableRawVariantShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<NullableRawVariantShapeUnion>(
-        serialName = "NullableRawVariantShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<NullableRawVariantShapeUnion>(serialName = "NullableRawVariantShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1847,26 +1768,21 @@ public sealed interface NullableRawVariantShapeUnion {
 @Serializable(with = ObjectsOrArrayShapeUnion.Serializer::class)
 @Immutable
 public sealed interface ObjectsOrArrayShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : ObjectsOrArrayShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : ObjectsOrArrayShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: ObjectsOrArray,
-    ) : ObjectsOrArrayShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ObjectsOrArray,
+  ) : ObjectsOrArrayShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<ObjectsOrArrayShapeUnion>(
-        serialName = "ObjectsOrArrayShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<ObjectsOrArrayShapeUnion>(serialName = "ObjectsOrArrayShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1875,32 +1791,28 @@ public sealed interface ObjectsOrArrayShapeUnion {
 @Serializable(with = ObjectOrArrayOrRefNull.Serializer::class)
 @Immutable
 public sealed interface ObjectOrArrayOrRefNull {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: List<String>,
-    ) : ObjectOrArrayOrRefNull
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: List<String>,
+  ) : ObjectOrArrayOrRefNull
 
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: Value,
+  ) : ObjectOrArrayOrRefNull {
     @Serializable
-    @JvmInline
     @Immutable
-    public value class OneOf1(
-        public val `value`: Value,
-    ) : ObjectOrArrayOrRefNull {
-        @Serializable
-        @Immutable
-        public data class Value(
-            @SerialName("name")
-            public val name: String? = null,
-        )
-    }
-
-    public object Serializer : ShapeUnionSerializer<ObjectOrArrayOrRefNull>(
-        serialName = "ObjectOrArrayOrRefNull",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
+    public data class Value(
+      @SerialName("name")
+      public val name: String? = null,
     )
+  }
+
+  public object Serializer : ShapeUnionSerializer<ObjectOrArrayOrRefNull>(serialName = "ObjectOrArrayOrRefNull", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1909,26 +1821,21 @@ public sealed interface ObjectOrArrayOrRefNull {
 @Serializable(with = RefNullVariantShapeUnion.Serializer::class)
 @Immutable
 public sealed interface RefNullVariantShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : RefNullVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : RefNullVariantShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: ObjectOrArrayOrRefNull,
-    ) : RefNullVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ObjectOrArrayOrRefNull,
+  ) : RefNullVariantShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<RefNullVariantShapeUnion>(
-        serialName = "RefNullVariantShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<RefNullVariantShapeUnion>(serialName = "RefNullVariantShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1937,25 +1844,21 @@ public sealed interface RefNullVariantShapeUnion {
 @Serializable(with = FreeFormVariantShapeUnion.Serializer::class)
 @Immutable
 public sealed interface FreeFormVariantShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : FreeFormVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : FreeFormVariantShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: JsonElement,
-    ) : FreeFormVariantShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: JsonElement,
+  ) : FreeFormVariantShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<FreeFormVariantShapeUnion>(
-        serialName = "FreeFormVariantShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<FreeFormVariantShapeUnion>(serialName = "FreeFormVariantShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1964,25 +1867,21 @@ public sealed interface FreeFormVariantShapeUnion {
 @Serializable(with = FreeFormShapeUnion.Serializer::class)
 @Immutable
 public sealed interface FreeFormShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: String,
-    ) : FreeFormShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: String,
+  ) : FreeFormShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: FreeFormObject,
-    ) : FreeFormShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: FreeFormObject,
+  ) : FreeFormShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<FreeFormShapeUnion>(
-        serialName = "FreeFormShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<FreeFormShapeUnion>(serialName = "FreeFormShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -1991,25 +1890,21 @@ public sealed interface FreeFormShapeUnion {
 @Serializable(with = PrimitivesShapeUnion.Serializer::class)
 @Immutable
 public sealed interface PrimitivesShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: JsonElement,
-    ) : PrimitivesShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: JsonElement,
+  ) : PrimitivesShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: List<String>,
-    ) : PrimitivesShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: List<String>,
+  ) : PrimitivesShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<PrimitivesShapeUnion>(
-        serialName = "PrimitivesShapeUnion",
-        arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<PrimitivesShapeUnion>(serialName = "PrimitivesShapeUnion", arrayVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -2018,13 +1913,13 @@ public sealed interface PrimitivesShapeUnion {
 @Serializable
 @Immutable
 public data class OverlappingRawVariantItem(
-    /**
-     * not a discriminator, kept as a regular property
-     */
-    @SerialName("type")
-    public val type: String? = null,
-    @SerialName("n")
-    public val n: String? = null,
+  /**
+   * not a discriminator, kept as a regular property
+   */
+  @SerialName("type")
+  public val type: String? = null,
+  @SerialName("n")
+  public val n: String? = null,
 )
 
 /**
@@ -2033,25 +1928,21 @@ public data class OverlappingRawVariantItem(
 @Serializable(with = SeveralTypesShapeUnion.Serializer::class)
 @Immutable
 public sealed interface SeveralTypesShapeUnion {
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf0(
-        public val `value`: JsonElement,
-    ) : SeveralTypesShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf0(
+    public val `value`: JsonElement,
+  ) : SeveralTypesShapeUnion
 
-    @Serializable
-    @JvmInline
-    @Immutable
-    public value class OneOf1(
-        public val `value`: ShapeUnionItem,
-    ) : SeveralTypesShapeUnion
+  @Serializable
+  @JvmInline
+  @Immutable
+  public value class OneOf1(
+    public val `value`: ShapeUnionItem,
+  ) : SeveralTypesShapeUnion
 
-    public object Serializer : ShapeUnionSerializer<SeveralTypesShapeUnion>(
-        serialName = "SeveralTypesShapeUnion",
-        objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()),
-        primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer())
-    )
+  public object Serializer : ShapeUnionSerializer<SeveralTypesShapeUnion>(serialName = "SeveralTypesShapeUnion", objectVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()))
 }
 
 /**
@@ -2060,18 +1951,18 @@ public sealed interface SeveralTypesShapeUnion {
 @Serializable
 @Immutable
 public data class ClasslessOneOf(
-    @SerialName("stringOrInteger")
-    public val stringOrInteger: JsonElement? = null,
-    @SerialName("integerOrNumber")
-    public val integerOrNumber: Double? = null,
-    @SerialName("constants")
-    public val constants: String? = null,
-    @SerialName("enums")
-    public val enums: String? = null,
-    @SerialName("arrays")
-    public val arrays: JsonElement? = null,
-    @SerialName("modelOrPrimitives")
-    public val modelOrPrimitives: JsonElement? = null,
+  @SerialName("stringOrInteger")
+  public val stringOrInteger: JsonElement? = null,
+  @SerialName("integerOrNumber")
+  public val integerOrNumber: Double? = null,
+  @SerialName("constants")
+  public val constants: String? = null,
+  @SerialName("enums")
+  public val enums: String? = null,
+  @SerialName("arrays")
+  public val arrays: JsonElement? = null,
+  @SerialName("modelOrPrimitives")
+  public val modelOrPrimitives: JsonElement? = null,
 )
 
 /**
@@ -2080,40 +1971,36 @@ public data class ClasslessOneOf(
 @Serializable
 @Immutable
 public data class SeveralTypes(
-    @SerialName("stringOrArray")
-    public val stringOrArray: JsonElement? = null,
-    @SerialName("nullableStringOrInteger")
-    public val nullableStringOrInteger: JsonElement? = null,
-    @SerialName("integerOrNumber")
-    public val integerOrNumber: Double? = null,
-    @SerialName("nullableString")
-    public val nullableString: String? = null,
-    @SerialName("modelOrSeveralTypes")
-    public val modelOrSeveralTypes: ModelOrSeveralTypes? = null,
+  @SerialName("stringOrArray")
+  public val stringOrArray: JsonElement? = null,
+  @SerialName("nullableStringOrInteger")
+  public val nullableStringOrInteger: JsonElement? = null,
+  @SerialName("integerOrNumber")
+  public val integerOrNumber: Double? = null,
+  @SerialName("nullableString")
+  public val nullableString: String? = null,
+  @SerialName("modelOrSeveralTypes")
+  public val modelOrSeveralTypes: ModelOrSeveralTypes? = null,
 ) {
-    @Serializable(with = ModelOrSeveralTypes.Serializer::class)
+  @Serializable(with = ModelOrSeveralTypes.Serializer::class)
+  @Immutable
+  public sealed interface ModelOrSeveralTypes {
+    @Serializable
+    @JvmInline
     @Immutable
-    public sealed interface ModelOrSeveralTypes {
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf0(
-            public val `value`: Photo,
-        ) : ModelOrSeveralTypes
+    public value class OneOf0(
+      public val `value`: Photo,
+    ) : ModelOrSeveralTypes
 
-        @Serializable
-        @JvmInline
-        @Immutable
-        public value class OneOf1(
-            public val `value`: JsonElement,
-        ) : ModelOrSeveralTypes
+    @Serializable
+    @JvmInline
+    @Immutable
+    public value class OneOf1(
+      public val `value`: JsonElement,
+    ) : ModelOrSeveralTypes
 
-        public object Serializer : ShapeUnionSerializer<ModelOrSeveralTypes>(
-            serialName = "SeveralTypes.ModelOrSeveralTypes",
-            objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()),
-            primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer())
-        )
-    }
+    public object Serializer : ShapeUnionSerializer<ModelOrSeveralTypes>(serialName = "SeveralTypes.ModelOrSeveralTypes", objectVariant = ShapeUnionSerializer.Variant(OneOf0::class, OneOf0.serializer()), primitiveVariant = ShapeUnionSerializer.Variant(OneOf1::class, OneOf1.serializer()))
+  }
 }
 
 /**
@@ -2123,47 +2010,47 @@ public data class SeveralTypes(
 @Immutable
 @JsonClassDiscriminator("type")
 public sealed interface InlineOneOf {
-    @Serializable
-    @Immutable
+  @Serializable
+  @Immutable
+  @SerialName("text")
+  public data class OneOf0(
     @SerialName("text")
-    public data class OneOf0(
-        @SerialName("text")
-        public val text: String,
-    ) : InlineOneOf
+    public val text: String,
+  ) : InlineOneOf
 
-    @Serializable
-    @Immutable
-    @SerialName("image")
-    public data class OneOf1(
-        @SerialName("url")
-        public val url: String? = null,
-        @SerialName("width")
-        public val width: Long? = null,
-    ) : InlineOneOf
+  @Serializable
+  @Immutable
+  @SerialName("image")
+  public data class OneOf1(
+    @SerialName("url")
+    public val url: String? = null,
+    @SerialName("width")
+    public val width: Long? = null,
+  ) : InlineOneOf
 }
 
 @Serializable
 @Immutable
 public data class InlineOneOfImage(
-    @SerialName("type")
-    public val type: Type,
-    @SerialName("url")
-    public val url: String? = null,
+  @SerialName("type")
+  public val type: Type,
+  @SerialName("url")
+  public val url: String? = null,
 ) {
-    @Serializable
-    @Immutable
-    public enum class Type {
-        @SerialName("image")
-        IMAGE,
-    }
+  @Serializable
+  @Immutable
+  public enum class Type {
+    @SerialName("image")
+    IMAGE,
+  }
 }
 
 @Serializable
 @Immutable
 @SerialName("InlineOneOfOther")
 public data class InlineOneOfOther(
-    @SerialName("other")
-    public val other: String? = null,
+  @SerialName("other")
+  public val other: String? = null,
 ) : InlineOneOf
 
 /**
@@ -2173,21 +2060,21 @@ public data class InlineOneOfOther(
 @Immutable
 @JsonClassDiscriminator("kind")
 public sealed interface InlineDiscriminatedOneOf {
-    @Serializable
-    @Immutable
-    @SerialName("a")
-    public data class OneOf0(
-        @SerialName("aValue")
-        public val aValue: String? = null,
-    ) : InlineDiscriminatedOneOf
+  @Serializable
+  @Immutable
+  @SerialName("a")
+  public data class OneOf0(
+    @SerialName("aValue")
+    public val aValue: String? = null,
+  ) : InlineDiscriminatedOneOf
 
-    @Serializable
-    @Immutable
-    @SerialName("b")
-    public data class OneOf1(
-        @SerialName("bValue")
-        public val bValue: String? = null,
-    ) : InlineDiscriminatedOneOf
+  @Serializable
+  @Immutable
+  @SerialName("b")
+  public data class OneOf1(
+    @SerialName("bValue")
+    public val bValue: String? = null,
+  ) : InlineDiscriminatedOneOf
 }
 
 /**
@@ -2197,13 +2084,13 @@ public sealed interface InlineDiscriminatedOneOf {
 @Immutable
 @JsonClassDiscriminator("type")
 public sealed interface ConstantTypeOneOf {
-    @Serializable
-    @Immutable
-    @SerialName("dog")
-    public data class OneOf2(
-        @SerialName("bark")
-        public val bark: String? = null,
-    ) : ConstantTypeOneOf
+  @Serializable
+  @Immutable
+  @SerialName("dog")
+  public data class OneOf2(
+    @SerialName("bark")
+    public val bark: String? = null,
+  ) : ConstantTypeOneOf
 }
 
 /**
@@ -2226,8 +2113,8 @@ public sealed interface ConstantTypeFishOneOf
 @Immutable
 @SerialName("cat")
 public data class ConstantTypeCat(
-    @SerialName("meow")
-    public val meow: String,
+  @SerialName("meow")
+  public val meow: String,
 ) : ConstantTypeOneOf,
     ConstantTypeFishOneOf
 
@@ -2235,8 +2122,8 @@ public data class ConstantTypeCat(
 @Immutable
 @SerialName("parrot")
 public data class ConstantTypeBird(
-    @SerialName("song")
-    public val song: String? = null,
+  @SerialName("song")
+  public val song: String? = null,
 ) : ConstantTypeOneOf,
     ConstantTypeDiscriminatedOneOf
 
@@ -2244,8 +2131,8 @@ public data class ConstantTypeBird(
 @Immutable
 @SerialName("ConstantTypeFish")
 public data class ConstantTypeFish(
-    @SerialName("depth")
-    public val depth: Long? = null,
+  @SerialName("depth")
+  public val depth: Long? = null,
 ) : ConstantTypeDiscriminatedOneOf,
     ConstantTypeFishOneOf
 
@@ -2255,12 +2142,12 @@ public data class ConstantTypeFish(
 @Serializable
 @Immutable
 public data class RecursiveCollections(
-    @SerialName("arrays")
-    public val arrays: RecursiveArrayA? = null,
-    @SerialName("inlineArrays")
-    public val inlineArrays: List<JsonElement>? = null,
-    @SerialName("maps")
-    public val maps: RecursiveMapA? = null,
+  @SerialName("arrays")
+  public val arrays: RecursiveArrayA? = null,
+  @SerialName("inlineArrays")
+  public val inlineArrays: List<JsonElement>? = null,
+  @SerialName("maps")
+  public val maps: RecursiveMapA? = null,
 )
 
 /**
@@ -2269,71 +2156,71 @@ public data class RecursiveCollections(
 @Serializable
 @Immutable
 public data class RecursiveAnyOfNode(
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("children")
+  public val children: List<ChildrenItem>? = null,
+  @SerialName("parent")
+  public val parent: Parent? = null,
+) {
+  @Serializable
+  @Immutable
+  public data class ChildrenItem(
     @SerialName("name")
     public val name: String? = null,
     @SerialName("children")
     public val children: List<ChildrenItem>? = null,
     @SerialName("parent")
     public val parent: Parent? = null,
-) {
-    @Serializable
-    @Immutable
-    public data class ChildrenItem(
-        @SerialName("name")
-        public val name: String? = null,
-        @SerialName("children")
-        public val children: List<ChildrenItem>? = null,
-        @SerialName("parent")
-        public val parent: Parent? = null,
-        @SerialName("value")
-        public val `value`: Long? = null,
-    ) {
-        @Serializable
-        @Immutable
-        public data class Parent(
-            @SerialName("name")
-            public val name: String? = null,
-            @SerialName("children")
-            public val children: List<ChildrenItem>? = null,
-            @SerialName("parent")
-            public val parent: Parent? = null,
-            @SerialName("depth")
-            public val depth: Long? = null,
-        )
-    }
-
+    @SerialName("value")
+    public val `value`: Long? = null,
+  ) {
     @Serializable
     @Immutable
     public data class Parent(
-        @SerialName("name")
-        public val name: String? = null,
-        @SerialName("children")
-        public val children: List<ChildrenItem>? = null,
-        @SerialName("parent")
-        public val parent: Parent? = null,
-        @SerialName("depth")
-        public val depth: Long? = null,
-    ) {
-        @Serializable
-        @Immutable
-        public data class ChildrenItem(
-            @SerialName("name")
-            public val name: String? = null,
-            @SerialName("children")
-            public val children: List<ChildrenItem>? = null,
-            @SerialName("parent")
-            public val parent: Parent? = null,
-            @SerialName("value")
-            public val `value`: Long? = null,
-        )
-    }
+      @SerialName("name")
+      public val name: String? = null,
+      @SerialName("children")
+      public val children: List<ChildrenItem>? = null,
+      @SerialName("parent")
+      public val parent: Parent? = null,
+      @SerialName("depth")
+      public val depth: Long? = null,
+    )
+  }
+
+  @Serializable
+  @Immutable
+  public data class Parent(
+    @SerialName("name")
+    public val name: String? = null,
+    @SerialName("children")
+    public val children: List<ChildrenItem>? = null,
+    @SerialName("parent")
+    public val parent: Parent? = null,
+    @SerialName("depth")
+    public val depth: Long? = null,
+  ) {
+    @Serializable
+    @Immutable
+    public data class ChildrenItem(
+      @SerialName("name")
+      public val name: String? = null,
+      @SerialName("children")
+      public val children: List<ChildrenItem>? = null,
+      @SerialName("parent")
+      public val parent: Parent? = null,
+      @SerialName("value")
+      public val `value`: Long? = null,
+    )
+  }
 }
 
 @Serializable
 @Immutable
 public data class RecursiveAnyOfLeaf(
-    @SerialName("value")
-    public val `value`: Long? = null,
+  @SerialName("value")
+  public val `value`: Long? = null,
 )
 
 /**
@@ -2349,95 +2236,95 @@ public sealed interface DeprecatedUnion
 @Immutable
 @SerialName("DeprecatedUnionChildA")
 public data class DeprecatedUnionChildA(
-    @SerialName("aValue")
-    public val aValue: String? = null,
+  @SerialName("aValue")
+  public val aValue: String? = null,
 ) : DeprecatedUnion
 
 @Serializable
 @Immutable
 @SerialName("DeprecatedUnionChildB")
 public data class DeprecatedUnionChildB(
-    @SerialName("bValue")
-    public val bValue: String? = null,
+  @SerialName("bValue")
+  public val bValue: String? = null,
 ) : DeprecatedUnion
 
 @Serializable
 @Immutable
 public data class Photo(
-    @SerialName("albumId")
-    public val albumId: Int? = null,
-    @SerialName("id")
-    public val id: Int? = null,
-    @SerialName("title")
-    public val title: String? = null,
-    @SerialName("url")
-    public val url: String? = null,
-    @SerialName("thumbnailUrl")
-    public val thumbnailUrl: String? = null,
+  @SerialName("albumId")
+  public val albumId: Int? = null,
+  @SerialName("id")
+  public val id: Int? = null,
+  @SerialName("title")
+  public val title: String? = null,
+  @SerialName("url")
+  public val url: String? = null,
+  @SerialName("thumbnailUrl")
+  public val thumbnailUrl: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class SerialTest(
-    @SerialName("date")
-    public val date: LocalDate? = null,
-    @SerialName("time")
-    public val time: LocalTime? = null,
-    @SerialName("instant")
-    public val instant: SerializableISO8601Instant? = null,
-    @SerialName("duration")
-    public val duration: Duration? = null,
-    @SerialName("uuid")
-    public val uuid: Uuid? = null,
-    @SerialName("base64")
-    public val base64: SerializableBase64? = null,
-    @SerialName("epochSeconds")
-    public val epochSeconds: SerializableEpochSeconds? = null,
-    @SerialName("epochMillis")
-    public val epochMillis: SerializableEpochMilliseconds? = null,
+  @SerialName("date")
+  public val date: LocalDate? = null,
+  @SerialName("time")
+  public val time: LocalTime? = null,
+  @SerialName("instant")
+  public val instant: SerializableISO8601Instant? = null,
+  @SerialName("duration")
+  public val duration: Duration? = null,
+  @SerialName("uuid")
+  public val uuid: Uuid? = null,
+  @SerialName("base64")
+  public val base64: SerializableBase64? = null,
+  @SerialName("epochSeconds")
+  public val epochSeconds: SerializableEpochSeconds? = null,
+  @SerialName("epochMillis")
+  public val epochMillis: SerializableEpochMilliseconds? = null,
 )
 
 @Serializable
 @Immutable
 public data class IntegerTest(
-    @SerialName("unknown")
-    public val unknown: Long? = null,
-    @SerialName("int32")
-    public val int32: Int? = null,
-    @SerialName("int64")
-    public val int64: Long? = null,
-    @SerialName("float")
-    public val float: Float? = null,
-    @SerialName("double")
-    public val double: Double? = null,
+  @SerialName("unknown")
+  public val unknown: Long? = null,
+  @SerialName("int32")
+  public val int32: Int? = null,
+  @SerialName("int64")
+  public val int64: Long? = null,
+  @SerialName("float")
+  public val float: Float? = null,
+  @SerialName("double")
+  public val double: Double? = null,
 )
 
 @Serializable
 @Immutable
 public data class NumberTest(
-    @SerialName("unknown")
-    public val unknown: Double? = null,
-    @SerialName("float")
-    public val float: Float? = null,
-    @SerialName("double")
-    public val double: Double? = null,
-    @SerialName("int32")
-    public val int32: Int? = null,
-    @SerialName("int64")
-    public val int64: Long? = null,
+  @SerialName("unknown")
+  public val unknown: Double? = null,
+  @SerialName("float")
+  public val float: Float? = null,
+  @SerialName("double")
+  public val double: Double? = null,
+  @SerialName("int32")
+  public val int32: Int? = null,
+  @SerialName("int64")
+  public val int64: Long? = null,
 )
 
 @Serializable
 @Immutable
 public data class DefaultValue(
-    @SerialName("nullableString")
-    public val nullableString: String? = null,
-    @SerialName("nullableList")
-    public val nullableList: List<String>? = null,
-    @SerialName("requiredList")
-    public val requiredList: List<String> = emptyList(),
-    @SerialName("requiredMap")
-    public val requiredMap: Map<String, String> = emptyMap(),
+  @SerialName("nullableString")
+  public val nullableString: String? = null,
+  @SerialName("nullableList")
+  public val nullableList: List<String>? = null,
+  @SerialName("requiredList")
+  public val requiredList: List<String> = emptyList(),
+  @SerialName("requiredMap")
+  public val requiredMap: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -2446,17 +2333,14 @@ public data class DefaultValue(
 @Serializable
 @Immutable
 public enum class SymbolEnum {
-    @SerialName("a")
-    A,
-
-    @SerialName("")
-    EMPTY,
-
-    @SerialName("-")
-    U002D,
-
-    @SerialName("<=")
-    U003C_U003D,
+  @SerialName("a")
+  A,
+  @SerialName("")
+  EMPTY,
+  @SerialName("-")
+  U002D,
+  @SerialName("<=")
+  U003C_U003D,
 }
 
 /**
@@ -2465,39 +2349,31 @@ public enum class SymbolEnum {
 @Serializable
 @Immutable
 public enum class CollidingEnum {
-    @SerialName("-name")
-    U002D_NAME,
-
-    @SerialName("name")
-    NAME,
-
-    @SerialName("+1")
-    _1,
-
-    @SerialName("-1")
-    U002D_1,
-
-    @SerialName("asc")
-    ASC,
-
-    @SerialName("ASC")
-    ASC_,
-
-    @SerialName("")
-    EMPTY,
-
-    @SerialName("empty")
-    EMPTY_,
+  @SerialName("-name")
+  U002D_NAME,
+  @SerialName("name")
+  NAME,
+  @SerialName("+1")
+  _1,
+  @SerialName("-1")
+  U002D_1,
+  @SerialName("asc")
+  ASC,
+  @SerialName("ASC")
+  ASC_,
+  @SerialName("")
+  EMPTY,
+  @SerialName("empty")
+  EMPTY_,
 }
 
 @Serializable
 @Immutable
 public enum class SealedClassType {
-    @SerialName("C1")
-    C_1,
-
-    @SerialName("C2")
-    C_2,
+  @SerialName("C1")
+  C_1,
+  @SerialName("C2")
+  C_2,
 }
 
 @Serializable
@@ -2509,20 +2385,20 @@ public sealed interface SealedClass1
 @Immutable
 @SerialName("C1")
 public data class SealedClass1Child1(
-    @SerialName("commonAttr")
-    public val commonAttr: String? = null,
-    @SerialName("child1Only")
-    public val child1Only: Long? = null,
+  @SerialName("commonAttr")
+  public val commonAttr: String? = null,
+  @SerialName("child1Only")
+  public val child1Only: Long? = null,
 ) : SealedClass1
 
 @Serializable
 @Immutable
 @SerialName("C2")
 public data class SealedClass1Child2(
-    @SerialName("commonAttr")
-    public val commonAttr: String? = null,
-    @SerialName("child2Only")
-    public val child2Only: String? = null,
+  @SerialName("commonAttr")
+  public val commonAttr: String? = null,
+  @SerialName("child2Only")
+  public val child2Only: String? = null,
 ) : SealedClass1
 
 @Serializable
@@ -2534,20 +2410,20 @@ public sealed interface SealedClass2
 @Immutable
 @SerialName("C1")
 public data class SealedClass2Child1(
-    @SerialName("commonAttr")
-    public val commonAttr: String? = null,
-    @SerialName("child1Only")
-    public val child1Only: Long? = null,
+  @SerialName("commonAttr")
+  public val commonAttr: String? = null,
+  @SerialName("child1Only")
+  public val child1Only: Long? = null,
 ) : SealedClass2
 
 @Serializable
 @Immutable
 @SerialName("C2")
 public data class SealedClass2Child2(
-    @SerialName("commonAttr")
-    public val commonAttr: String? = null,
-    @SerialName("child2Only")
-    public val child2Only: String? = null,
+  @SerialName("commonAttr")
+  public val commonAttr: String? = null,
+  @SerialName("child2Only")
+  public val child2Only: String? = null,
 ) : SealedClass2
 
 @Serializable
@@ -2559,34 +2435,34 @@ public sealed interface ActionResponse
 @Immutable
 @SerialName("create")
 public data class CreateActionResponse(
-    @SerialName("itemId")
-    public val itemId: String,
+  @SerialName("itemId")
+  public val itemId: String,
 ) : ActionResponse
 
 @Serializable
 @Immutable
 @SerialName("update")
 public data class UpdateActionResponse(
-    @SerialName("oldItemId")
-    public val oldItemId: String,
-    @SerialName("newItemId")
-    public val newItemId: String,
+  @SerialName("oldItemId")
+  public val oldItemId: String,
+  @SerialName("newItemId")
+  public val newItemId: String,
 ) : ActionResponse
 
 @Serializable
 @Immutable
 @SerialName("delete")
 public data class DeleteActionResponse(
-    @SerialName("itemId")
-    public val itemId: String,
+  @SerialName("itemId")
+  public val itemId: String,
 ) : ActionResponse
 
 @Serializable
 @Immutable
 @SerialName("create")
 public data class CreateEventNotification(
-    @SerialName("eventId")
-    public val eventId: String,
+  @SerialName("eventId")
+  public val eventId: String,
 ) : EventNotification,
     NullableEventNotification
 
@@ -2594,8 +2470,8 @@ public data class CreateEventNotification(
 @Immutable
 @SerialName("delete")
 public data class DeleteEventNotification(
-    @SerialName("eventId")
-    public val eventId: String,
+  @SerialName("eventId")
+  public val eventId: String,
 ) : EventNotification,
     NullableEventNotification
 
@@ -2607,8 +2483,8 @@ public sealed interface EventNotification
 @Serializable
 @Immutable
 public data class AuditedAction(
-    @SerialName("auditId")
-    public val auditId: String,
+  @SerialName("auditId")
+  public val auditId: String,
 )
 
 @Serializable
@@ -2622,8 +2498,8 @@ public sealed interface NullableEventNotification
 @Serializable
 @Immutable
 public data class ClosedObject(
-    @SerialName("id")
-    public val id: Long? = null,
+  @SerialName("id")
+  public val id: Long? = null,
 )
 
 /**
@@ -2633,14 +2509,14 @@ public data class ClosedObject(
 @KeepGeneratedSerializer
 @Immutable
 public data class TypedHybrid(
-    @SerialName("id")
-    public val id: Long,
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, SerializableISO8601Instant> = emptyMap(),
+  @SerialName("id")
+  public val id: Long,
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, SerializableISO8601Instant> = emptyMap(),
 ) {
-    public object Serializer : AdditionalPropertiesSerializer<TypedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<TypedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2650,13 +2526,12 @@ public data class TypedHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class FreeFormHybrid(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: JsonObject = JsonObject(emptyMap()),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: JsonObject = JsonObject(emptyMap()),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<FreeFormHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<FreeFormHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2666,13 +2541,12 @@ public data class FreeFormHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class NullableValueHybrid(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String?> = emptyMap(),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String?> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<NullableValueHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<NullableValueHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2682,36 +2556,35 @@ public data class NullableValueHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class NestedNameHybrid(
-    @SerialName("additionalProperty")
-    public val additionalProperty: AdditionalProperty? = null,
-    @SerialName("serializer")
-    public val serializer: Serializer? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, AdditionalProperty_> = emptyMap(),
+  @SerialName("additionalProperty")
+  public val additionalProperty: AdditionalProperty? = null,
+  @SerialName("serializer")
+  public val serializer: Serializer? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, AdditionalProperty_> = emptyMap(),
 ) {
-    @Serializable
-    @Immutable
-    public data class AdditionalProperty(
-        @SerialName("inner")
-        public val `inner`: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class AdditionalProperty(
+    @SerialName("inner")
+    public val `inner`: String? = null,
+  )
 
-    @Serializable
-    @Immutable
-    public data class Serializer(
-        @SerialName("inner")
-        public val `inner`: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class Serializer(
+    @SerialName("inner")
+    public val `inner`: String? = null,
+  )
 
-    @Serializable
-    @Immutable
-    public data class AdditionalProperty_(
-        @SerialName("value")
-        public val `value`: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class AdditionalProperty_(
+    @SerialName("value")
+    public val `value`: String? = null,
+  )
 
-    public object Serializer_ :
-        AdditionalPropertiesSerializer<NestedNameHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer_ : AdditionalPropertiesSerializer<NestedNameHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2721,17 +2594,16 @@ public data class NestedNameHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class InheritedHybrid(
-    @SerialName("id")
-    public val id: Long,
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("extra")
-    public val extra: Boolean? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, SerializableISO8601Instant> = emptyMap(),
+  @SerialName("id")
+  public val id: Long,
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("extra")
+  public val extra: Boolean? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, SerializableISO8601Instant> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<InheritedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<InheritedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2741,15 +2613,14 @@ public data class InheritedHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class OverridingHybrid(
-    @SerialName("id")
-    public val id: Long,
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, Long> = emptyMap(),
+  @SerialName("id")
+  public val id: Long,
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, Long> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<OverridingHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<OverridingHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2759,15 +2630,14 @@ public data class OverridingHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class ConflictingHybrid(
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: JsonObject = JsonObject(emptyMap()),
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: JsonObject = JsonObject(emptyMap()),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<ConflictingHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<ConflictingHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2777,14 +2647,14 @@ public data class ConflictingHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class WidenedHybrid(
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, Double> = emptyMap(),
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, Double> = emptyMap(),
 ) {
-    public object Serializer : AdditionalPropertiesSerializer<WidenedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<WidenedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2794,15 +2664,14 @@ public data class WidenedHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class NullableInOneVariantHybrid(
-    @SerialName("a")
-    public val a: String? = null,
-    @SerialName("b")
-    public val b: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String?> = emptyMap(),
+  @SerialName("a")
+  public val a: String? = null,
+  @SerialName("b")
+  public val b: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String?> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<NullableInOneVariantHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<NullableInOneVariantHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2812,22 +2681,21 @@ public data class NullableInOneVariantHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class ObjectValueHybrid(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, AdditionalProperty> = emptyMap(),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, AdditionalProperty> = emptyMap(),
 ) {
-    @Serializable
-    @Immutable
-    public data class AdditionalProperty(
-        @SerialName("label")
-        public val label: String? = null,
-        @SerialName("count")
-        public val count: Long? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class AdditionalProperty(
+    @SerialName("label")
+    public val label: String? = null,
+    @SerialName("count")
+    public val count: Long? = null,
+  )
 
-    public object Serializer :
-        AdditionalPropertiesSerializer<ObjectValueHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<ObjectValueHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2837,15 +2705,14 @@ public data class ObjectValueHybrid(
 @KeepGeneratedSerializer
 @Immutable
 public data class CollidingHybrid(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: String? = null,
-    @SerialName("additionalProperties_")
-    public val additionalProperties_: Map<String, String> = emptyMap(),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: String? = null,
+  @SerialName("additionalProperties_")
+  public val additionalProperties_: Map<String, String> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<CollidingHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties_")
+  public object Serializer : AdditionalPropertiesSerializer<CollidingHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties_")
 }
 
 /**
@@ -2861,16 +2728,12 @@ public sealed interface HybridUnion
 @Immutable
 @SerialName("a")
 public data class HybridUnionA(
-    @SerialName("aValue")
-    public val aValue: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("aValue")
+  public val aValue: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) : HybridUnion {
-    public object Serializer : AdditionalPropertiesSerializer<HybridUnionA>(
-        tSerializer = generatedSerializer(),
-        bucketName = "additionalProperties",
-        ignoredKeys = setOf("kind")
-    )
+  public object Serializer : AdditionalPropertiesSerializer<HybridUnionA>(tSerializer = generatedSerializer(), bucketName = "additionalProperties", ignoredKeys = setOf("kind"))
 }
 
 @Serializable(with = HybridUnionB.Serializer::class)
@@ -2878,16 +2741,12 @@ public data class HybridUnionA(
 @Immutable
 @SerialName("b")
 public data class HybridUnionB(
-    @SerialName("bValue")
-    public val bValue: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: JsonObject = JsonObject(emptyMap()),
+  @SerialName("bValue")
+  public val bValue: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: JsonObject = JsonObject(emptyMap()),
 ) : HybridUnion {
-    public object Serializer : AdditionalPropertiesSerializer<HybridUnionB>(
-        tSerializer = generatedSerializer(),
-        bucketName = "additionalProperties",
-        ignoredKeys = setOf("kind")
-    )
+  public object Serializer : AdditionalPropertiesSerializer<HybridUnionB>(tSerializer = generatedSerializer(), bucketName = "additionalProperties", ignoredKeys = setOf("kind"))
 }
 
 /**
@@ -2903,16 +2762,12 @@ public sealed interface UntaggedHybridUnion
 @Immutable
 @SerialName("UntaggedHybridA")
 public data class UntaggedHybridA(
-    @SerialName("aValue")
-    public val aValue: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("aValue")
+  public val aValue: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) : UntaggedHybridUnion {
-    public object Serializer : AdditionalPropertiesSerializer<UntaggedHybridA>(
-        tSerializer = generatedSerializer(),
-        bucketName = "additionalProperties",
-        ignoredKeys = setOf("type")
-    )
+  public object Serializer : AdditionalPropertiesSerializer<UntaggedHybridA>(tSerializer = generatedSerializer(), bucketName = "additionalProperties", ignoredKeys = setOf("type"))
 }
 
 @Serializable(with = UntaggedHybridB.Serializer::class)
@@ -2920,25 +2775,21 @@ public data class UntaggedHybridA(
 @Immutable
 @SerialName("UntaggedHybridB")
 public data class UntaggedHybridB(
-    @SerialName("bValue")
-    public val bValue: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: JsonObject = JsonObject(emptyMap()),
+  @SerialName("bValue")
+  public val bValue: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: JsonObject = JsonObject(emptyMap()),
 ) : UntaggedHybridUnion {
-    public object Serializer : AdditionalPropertiesSerializer<UntaggedHybridB>(
-        tSerializer = generatedSerializer(),
-        bucketName = "additionalProperties",
-        ignoredKeys = setOf("type")
-    )
+  public object Serializer : AdditionalPropertiesSerializer<UntaggedHybridB>(tSerializer = generatedSerializer(), bucketName = "additionalProperties", ignoredKeys = setOf("type"))
 }
 
 @Serializable
 @Immutable
 public data class TypedThing(
-    @SerialName("type")
-    public val type: String? = null,
-    @SerialName("value")
-    public val `value`: String? = null,
+  @SerialName("type")
+  public val type: String? = null,
+  @SerialName("value")
+  public val `value`: String? = null,
 )
 
 /**
@@ -2947,20 +2798,20 @@ public data class TypedThing(
 @Serializable
 @Immutable
 public data class HybridOwner(
-    @SerialName("inline")
-    public val `inline`: Inline? = null,
+  @SerialName("inline")
+  public val `inline`: Inline? = null,
 ) {
-    @Serializable(with = Inline.Serializer::class)
-    @KeepGeneratedSerializer
-    @Immutable
-    public data class Inline(
-        @SerialName("id")
-        public val id: Long? = null,
-        @SerialName("additionalProperties")
-        public val additionalProperties: Map<String, String> = emptyMap(),
-    ) {
-        public object Serializer : AdditionalPropertiesSerializer<Inline>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
-    }
+  @Serializable(with = Inline.Serializer::class)
+  @KeepGeneratedSerializer
+  @Immutable
+  public data class Inline(
+    @SerialName("id")
+    public val id: Long? = null,
+    @SerialName("additionalProperties")
+    public val additionalProperties: Map<String, String> = emptyMap(),
+  ) {
+    public object Serializer : AdditionalPropertiesSerializer<Inline>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  }
 }
 
 /**
@@ -2970,10 +2821,10 @@ public data class HybridOwner(
 @KeepGeneratedSerializer
 @Immutable
 public data class BucketOnly(
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) {
-    public object Serializer : AdditionalPropertiesSerializer<BucketOnly>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<BucketOnly>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2983,13 +2834,12 @@ public data class BucketOnly(
 @KeepGeneratedSerializer
 @Immutable
 public data class MapWithSiblings(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<MapWithSiblings>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<MapWithSiblings>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -2999,13 +2849,12 @@ public data class MapWithSiblings(
 @KeepGeneratedSerializer
 @Immutable
 public data class NullableMapWithSiblings(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<NullableMapWithSiblings>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<NullableMapWithSiblings>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -3014,10 +2863,10 @@ public data class NullableMapWithSiblings(
 @Serializable
 @Immutable
 public data class ClosedRedeclaration(
-    @SerialName("type")
-    public val type: String? = null,
-    @SerialName("value")
-    public val `value`: String? = null,
+  @SerialName("type")
+  public val type: String? = null,
+  @SerialName("value")
+  public val `value`: String? = null,
 )
 
 /**
@@ -3027,12 +2876,12 @@ public data class ClosedRedeclaration(
 @KeepGeneratedSerializer
 @Immutable
 public data class NestedHybrid(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, FreeFormHybrid> = emptyMap(),
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, FreeFormHybrid> = emptyMap(),
 ) {
-    public object Serializer : AdditionalPropertiesSerializer<NestedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<NestedHybrid>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 /**
@@ -3041,10 +2890,10 @@ public data class NestedHybrid(
 @Serializable
 @Immutable
 public data class MapProperties(
-    @SerialName("meta")
-    public val meta: JsonObject? = null,
-    @SerialName("photos")
-    public val photos: Map<String, Photo>? = null,
+  @SerialName("meta")
+  public val meta: JsonObject? = null,
+  @SerialName("photos")
+  public val photos: Map<String, Photo>? = null,
 )
 
 /**
@@ -3060,16 +2909,12 @@ public sealed interface SealedHybridBase
 @Immutable
 @SerialName("one")
 public data class SealedHybridChild1(
-    @SerialName("one")
-    public val one: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("one")
+  public val one: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) : SealedHybridBase {
-    public object Serializer : AdditionalPropertiesSerializer<SealedHybridChild1>(
-        tSerializer = generatedSerializer(),
-        bucketName = "additionalProperties",
-        ignoredKeys = setOf("kind")
-    )
+  public object Serializer : AdditionalPropertiesSerializer<SealedHybridChild1>(tSerializer = generatedSerializer(), bucketName = "additionalProperties", ignoredKeys = setOf("kind"))
 }
 
 @Serializable(with = SealedHybridChild2.Serializer::class)
@@ -3077,60 +2922,54 @@ public data class SealedHybridChild1(
 @Immutable
 @SerialName("two")
 public data class SealedHybridChild2(
-    @SerialName("two")
-    public val two: String? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: JsonObject = JsonObject(emptyMap()),
+  @SerialName("two")
+  public val two: String? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: JsonObject = JsonObject(emptyMap()),
 ) : SealedHybridBase {
-    public object Serializer : AdditionalPropertiesSerializer<SealedHybridChild2>(
-        tSerializer = generatedSerializer(),
-        bucketName = "additionalProperties",
-        ignoredKeys = setOf("kind")
-    )
+  public object Serializer : AdditionalPropertiesSerializer<SealedHybridChild2>(tSerializer = generatedSerializer(), bucketName = "additionalProperties", ignoredKeys = setOf("kind"))
 }
 
 @Serializable
 @Immutable
 public data class NullableResponse200Response(
-    @SerialName("payload")
-    public val payload: String? = null,
+  @SerialName("payload")
+  public val payload: String? = null,
 )
 
 @Serializable(with = HybridBodyRequest.Serializer::class)
 @KeepGeneratedSerializer
 @Immutable
 public data class HybridBodyRequest(
-    @SerialName("id")
-    public val id: Long,
-    @SerialName("additionalProperties")
-    public val additionalProperties: Map<String, String> = emptyMap(),
+  @SerialName("id")
+  public val id: Long,
+  @SerialName("additionalProperties")
+  public val additionalProperties: Map<String, String> = emptyMap(),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<HybridBodyRequest>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<HybridBodyRequest>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 @Serializable(with = HybridBody200Response.Serializer::class)
 @KeepGeneratedSerializer
 @Immutable
 public data class HybridBody200Response(
-    @SerialName("count")
-    public val count: Long? = null,
-    @SerialName("additionalProperties")
-    public val additionalProperties: JsonObject = JsonObject(emptyMap()),
+  @SerialName("count")
+  public val count: Long? = null,
+  @SerialName("additionalProperties")
+  public val additionalProperties: JsonObject = JsonObject(emptyMap()),
 ) {
-    public object Serializer :
-        AdditionalPropertiesSerializer<HybridBody200Response>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
+  public object Serializer : AdditionalPropertiesSerializer<HybridBody200Response>(tSerializer = generatedSerializer(), bucketName = "additionalProperties")
 }
 
 @Serializable
 @Immutable
 public data class UrlencodedTypedRequest(
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("count")
-    public val count: Long? = null,
-    @SerialName("tags")
-    public val tags: List<String>? = null,
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("count")
+  public val count: Long? = null,
+  @SerialName("tags")
+  public val tags: List<String>? = null,
 )
 
 /**
@@ -3141,263 +2980,260 @@ public data class UrlencodedTypedRequest(
 @Serializable
 @Immutable
 public data class MultipartTypedRequest(
-    /**
-     * file with an encoding content type
-     */
-    @SerialName("file")
-    public val `file`: String,
-    @SerialName("attachments")
-    public val attachments: List<String>? = null,
-    @SerialName("avatar")
-    public val avatar: BinaryFile? = null,
-    @SerialName("metadata")
-    public val metadata: Metadata? = null,
-    @SerialName("options")
-    public val options: JsonElement? = null,
-    /**
-     * shadows the request builder member
-     */
-    @SerialName("url")
-    public val url: String,
-    /**
-     * clashes with the query parameter -> body prefix
-     */
-    @SerialName("description")
-    public val description: String? = null,
+  /**
+   * file with an encoding content type
+   */
+  @SerialName("file")
+  public val `file`: String,
+  @SerialName("attachments")
+  public val attachments: List<String>? = null,
+  @SerialName("avatar")
+  public val avatar: BinaryFile? = null,
+  @SerialName("metadata")
+  public val metadata: Metadata? = null,
+  @SerialName("options")
+  public val options: JsonElement? = null,
+  /**
+   * shadows the request builder member
+   */
+  @SerialName("url")
+  public val url: String,
+  /**
+   * clashes with the query parameter -> body prefix
+   */
+  @SerialName("description")
+  public val description: String? = null,
 ) {
-    @Serializable
-    @Immutable
-    public data class Metadata(
-        @SerialName("title")
-        public val title: String? = null,
-        @SerialName("pages")
-        public val pages: Long? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class Metadata(
+    @SerialName("title")
+    public val title: String? = null,
+    @SerialName("pages")
+    public val pages: Long? = null,
+  )
 }
 
 @Serializable
 @Immutable
 public data class MultipartOptionalRequest(
-    @SerialName("file")
-    public val `file`: String,
-    @SerialName("note")
-    public val note: String? = null,
+  @SerialName("file")
+  public val `file`: String,
+  @SerialName("note")
+  public val note: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class MultipartMediaTypesRequest(
-    @SerialName("image")
-    public val image: String,
-    @SerialName("document")
-    public val document: JsonElement? = null,
-    @SerialName("files")
-    public val files: List<JsonElement>? = null,
-    @SerialName("filesWithoutItems")
-    public val filesWithoutItems: List<JsonElement>? = null,
-    @SerialName("wildcard")
-    public val wildcard: JsonElement? = null,
-    @SerialName("notes")
-    public val notes: String? = null,
-    @SerialName("encoded")
-    public val encoded: String? = null,
-    @SerialName("encodedTyped")
-    public val encodedTyped: String? = null,
-    @SerialName("token")
-    public val token: Uuid? = null,
+  @SerialName("image")
+  public val image: String,
+  @SerialName("document")
+  public val document: JsonElement? = null,
+  @SerialName("files")
+  public val files: List<JsonElement>? = null,
+  @SerialName("filesWithoutItems")
+  public val filesWithoutItems: List<JsonElement>? = null,
+  @SerialName("wildcard")
+  public val wildcard: JsonElement? = null,
+  @SerialName("notes")
+  public val notes: String? = null,
+  @SerialName("encoded")
+  public val encoded: String? = null,
+  @SerialName("encodedTyped")
+  public val encodedTyped: String? = null,
+  @SerialName("token")
+  public val token: Uuid? = null,
 )
 
 @Serializable
 @Immutable
 public data class MultipartWildcardRequest(
-    @SerialName("file")
-    public val `file`: String? = null,
-    @SerialName("photo")
-    public val photo: String? = null,
+  @SerialName("file")
+  public val `file`: String? = null,
+  @SerialName("photo")
+  public val photo: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class MultipartXmlRequest(
-    @SerialName("file")
-    public val `file`: String? = null,
-    @SerialName("metadata")
-    public val metadata: Metadata? = null,
+  @SerialName("file")
+  public val `file`: String? = null,
+  @SerialName("metadata")
+  public val metadata: Metadata? = null,
 ) {
-    @Serializable
-    @Immutable
-    public data class Metadata(
-        @SerialName("title")
-        public val title: String? = null,
-    )
+  @Serializable
+  @Immutable
+  public data class Metadata(
+    @SerialName("title")
+    public val title: String? = null,
+  )
 }
 
 @Serializable
 @Immutable
 public data class MultipartUnionRequest(
-    @SerialName("value")
-    public val `value`: JsonElement,
-    @SerialName("image")
-    public val image: JsonElement,
-    @SerialName("limitedFile")
-    public val limitedFile: String? = null,
+  @SerialName("value")
+  public val `value`: JsonElement,
+  @SerialName("image")
+  public val image: JsonElement,
+  @SerialName("limitedFile")
+  public val limitedFile: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class MultipartRawOneOfRequest(
-    @SerialName("value")
-    public val `value`: JsonElement,
+  @SerialName("value")
+  public val `value`: JsonElement,
 )
 
 @Serializable
 @Immutable
 public data class MethodBodiesRequest(
-    @SerialName("title")
-    public val title: String? = null,
-    @SerialName("priority")
-    public val priority: Long? = null,
+  @SerialName("title")
+  public val title: String? = null,
+  @SerialName("priority")
+  public val priority: Long? = null,
 )
 
 @Serializable
 @Immutable
 public data class PostMethodBodiesRequest(
-    @SerialName("label")
-    public val label: String? = null,
-    @SerialName("enabled")
-    public val enabled: Boolean? = null,
+  @SerialName("label")
+  public val label: String? = null,
+  @SerialName("enabled")
+  public val enabled: Boolean? = null,
 )
 
 @Serializable
 @Immutable
 public data class MixedBodyRequest(
-    @SerialName("id")
-    public val id: Long? = null,
-    @SerialName("note")
-    public val note: String? = null,
+  @SerialName("id")
+  public val id: Long? = null,
+  @SerialName("note")
+  public val note: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class MixedBodyFormRequest(
-    @SerialName("name")
-    public val name: String? = null,
-    @SerialName("count")
-    public val count: Long? = null,
+  @SerialName("name")
+  public val name: String? = null,
+  @SerialName("count")
+  public val count: Long? = null,
 )
 
 @Serializable
 @Immutable
 public enum class InlineItemsStatesItems {
-    @SerialName("in-stock")
-    IN_STOCK,
-
-    @SerialName("soldOut")
-    SOLD_OUT,
+  @SerialName("in-stock")
+  IN_STOCK,
+  @SerialName("soldOut")
+  SOLD_OUT,
 }
 
 @Serializable
 @Immutable
 public enum class InlineItemsJoinedStatesItems {
-    @SerialName("in-stock")
-    IN_STOCK,
-
-    @SerialName("soldOut")
-    SOLD_OUT,
+  @SerialName("in-stock")
+  IN_STOCK,
+  @SerialName("soldOut")
+  SOLD_OUT,
 }
 
 @Serializable
 @Immutable
 public data class InlineItems200ResponseItems(
-    @SerialName("name")
-    public val name: String,
+  @SerialName("name")
+  public val name: String,
 )
 
 @Serializable
 @Immutable
 public data class InlineItemsRequestItems(
-    @SerialName("count")
-    public val count: Long? = null,
+  @SerialName("count")
+  public val count: Long? = null,
 )
 
 @Serializable
 @Immutable
 public data class InlineAnyOfItems200ResponseItems(
-    @SerialName("name")
-    public val name: String? = null,
+  @SerialName("name")
+  public val name: String? = null,
 )
 
 @Serializable
 @Immutable
 public data class InlineNestedItems200ResponseItemsItem(
-    @SerialName("name")
-    public val name: String? = null,
+  @SerialName("name")
+  public val name: String? = null,
 )
 
 @Serializable
 @Immutable
 public enum class SharedStatesItems {
-    @SerialName("in-stock")
-    IN_STOCK,
-
-    @SerialName("soldOut")
-    SOLD_OUT,
+  @SerialName("in-stock")
+  IN_STOCK,
+  @SerialName("soldOut")
+  SOLD_OUT,
 }
 
 @Serializable
 @Immutable
 public data class SharedInlineBody(
-    @SerialName("count")
-    public val count: Long,
+  @SerialName("count")
+  public val count: Long,
 )
 
 @Serializable
 @Immutable
 public data class SharedInlineResult(
-    @SerialName("message")
-    public val message: String,
+  @SerialName("message")
+  public val message: String,
 )
 
 @Serializable
 @Immutable
 public data class SharedInlineListItems(
-    @SerialName("title")
-    public val title: String,
+  @SerialName("title")
+  public val title: String,
 )
 
 @Serializable
 @Immutable
 public data class SharedBodyModelResponse(
-    @SerialName("code")
-    public val code: Long,
+  @SerialName("code")
+  public val code: Long,
 )
 
 @Serializable
 @Immutable
 public data class NotFoundResponse(
-    @SerialName("reason")
-    public val reason: String,
+  @SerialName("reason")
+  public val reason: String,
 )
 
 @Serializable
 @Immutable
 public data class SharedRowsResponseItems(
-    @SerialName("row")
-    public val row: Long,
+  @SerialName("row")
+  public val row: Long,
 )
 
 @Serializable
 @Immutable
 public data class SharedInlineListItemsResponse(
-    @SerialName("total")
-    public val total: Long,
+  @SerialName("total")
+  public val total: Long,
 )
 
 @Serializable
 @Immutable
 public data class SharedGroupsItemsResponse(
-    @SerialName("size")
-    public val size: Long,
+  @SerialName("size")
+  public val size: Long,
 )
 
 public typealias SharedGroups = List<SharedGroupsItems>
